@@ -1,0 +1,39 @@
+import type { Metadata, Viewport } from "next";
+import "leaflet/dist/leaflet.css";
+import "./globals.css";
+import { config } from "@/lib/config";
+import { t } from "@/lib/strings.bg";
+import { ToastProvider } from "@/components/Toast";
+import { MySignalsWatcher } from "@/components/MySignalsWatcher";
+
+export const metadata: Metadata = {
+  title: config.appName,
+  description: `${t.appTagline} ${t.promise}`,
+  applicationName: config.appName,
+  appleWebApp: { capable: true, title: "PinIt", statusBarStyle: "default" },
+  icons: { icon: "/logo.svg", apple: "/pwa-icon/180" },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f2f2f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+  ],
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="bg">
+      <body>
+        <ToastProvider>
+          {children}
+          <MySignalsWatcher />
+        </ToastProvider>
+      </body>
+    </html>
+  );
+}

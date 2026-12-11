@@ -11,3 +11,5 @@ camera/.venv/
 camera/frames/
 camera/*.mp4
 __pycache__/
+next-env.d.ts
+*.tsbuildinfo

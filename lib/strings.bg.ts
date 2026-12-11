@@ -1,0 +1,183 @@
+import type { Status } from "./types";
+
+export const t = {
+  appTagline: "Сигнал за проблем в града — за 30 секунди.",
+  promise: "Нито един сигнал без отговор.",
+  report: "Подай сигнал",
+  mySignals: "Моите сигнали",
+  noMySignals: "Още нямаш сигнали.",
+  staffLink: "За служители",
+  back: "Назад",
+  close: "Затвори",
+  next: "Напред",
+  send: "Изпрати",
+  sending: "Изпращане…",
+  retry: "Опитай пак",
+  loading: "Зареждане…",
+  open: "Отвори",
+  details: "Виж сигнала",
+  step: (n: number, total: number) => `${n} от ${total}`,
+
+  // map
+  mapLoading: "Зареждане на картата…",
+  mapEmpty: "Няма сигнали още. Бъди първият!",
+  legend: "Легенда",
+
+  // report step 1
+  photoTitle: "Снимай проблема",
+  photoHint: "Една ясна снимка стига.",
+  takePhoto: "Снимай",
+  choosePhoto: "Избери от галерията",
+  retake: "Смени снимката",
+  photoRequired: "Добави снимка, за да продължиш.",
+  photoProcessing: "Обработка на снимката…",
+  photoError: "Снимката не се зареди. Опитай с друга.",
+  aiThinking: "Разпознаване…",
+  aiSuggest: "Предложена категория",
+  aiPeopleHint: "Опитай да снимаш без хора и номера.",
+
+  // report step 2
+  locTitle: "Къде е проблемът?",
+  locHint: "Премести картата, за да е пинът точно на място.",
+  locFinding: "Търсим местоположението ти…",
+  locDenied: "Няма достъп до местоположението. Премести картата ръчно.",
+  locOutside: "Извън града си. Премести картата ръчно.",
+  locMe: "Моето място",
+  locConfirm: "Тук е",
+
+  // report step 3
+  catTitle: "Какъв е проблемът?",
+  catRequired: "Избери категория.",
+  noteLabel: "Бележка (по желание)",
+  notePlaceholder: "Напр. до входа на училището",
+  sendError: "Не успяхме да изпратим. Провери интернета и опитай пак.",
+  uploadError: "Снимката не се качи. Опитай пак.",
+
+  // duplicate
+  dupTitle: "Това ли е същият проблем?",
+  dupBody: "Някой вече е подал сигнал наблизо.",
+  dupConfirm: "+1 Потвърждавам",
+  dupNew: "Не, нов е",
+  dupThanks: "Благодарим! Сигналът стана по-важен.",
+  metersAway: (m: number) => `на ${m} м`,
+
+  // success
+  successTitle: "Сигналът е изпратен",
+  successBody: (dept: string, date: string) =>
+    `${dept} ще отговори до ${date}.`,
+  successTrack: "Следи сигнала",
+  successHome: "Към картата",
+  successNotify: "Ще те известим тук, когато има промяна.",
+
+  // signal page
+  timeline: "История",
+  deadline: (s: string) => `Срок: ${s}`,
+  overdueBy: (d: number) => `Просрочен с ${d} ${d === 1 ? "ден" : "дни"}`,
+  daysLeft: (d: number) =>
+    d <= 0 ? "Срок: днес" : `Срок: ${d} ${d === 1 ? "ден" : "дни"}`,
+  plusOne: "+1 И аз го виждам",
+  plusOneDone: "Потвърдено от теб",
+  confirmations: (n: number) =>
+    n === 0 ? "Още никой не е потвърдил" : `${n} ${n === 1 ? "човек потвърди" : "души потвърдиха"}`,
+  staffReply: "Отговор от общината",
+  before: "Преди",
+  after: "След",
+  isItFixed: "Оправено ли е наистина?",
+  yesFixed: "Оправено е",
+  notFixed: "Не е оправено",
+  thanksConfirm: "Благодарим! Сигналът е затворен.",
+  thanksReopen: "Сигналът е отворен отново.",
+  notFound: "Сигналът не е намерен.",
+  camera: "Камера",
+  unverified: "непотвърден",
+  unverifiedHint: "Засечен от камера. Потвърди, ако го виждаш.",
+  share: "Сподели",
+  copied: "Линкът е копиран",
+
+  // toasts
+  statusChanged: (cat: string, s: string) => `${cat}: ${s}`,
+  fixedToast: "Оправено! Виж преди и след.",
+
+  // errors
+  offline: "Няма интернет. Опитай пак.",
+  notConfigured: "Приложението още не е свързано с базата данни.",
+  genericError: "Нещо се обърка. Опитай пак.",
+
+  // admin
+  adminTitle: "Табло на общината",
+  staffLogin: "Влез като служител",
+  staffLoginHint: "Демо достъп без парола.",
+  logout: "Изход",
+  filters: "Филтри",
+  allDepartments: "Всички отдели",
+  allNeighborhoods: "Всички квартали",
+  allCategories: "Всички категории",
+  allStatuses: "Всички статуси",
+  openOnly: "Само отворени",
+  search: "Търси",
+  listEmpty: "Няма сигнали по тези филтри.",
+  priority: "Приоритет",
+  accept: "Приеми",
+  startWork: "Започни работа",
+  markFixed: "Поправено",
+  restart: "Започни отново",
+  replyLabel: "Отговор към гражданина",
+  replyPlaceholder: "Напр. Екипът ще е на място утре сутрин.",
+  saveReply: "Запази отговора",
+  saved: "Запазено",
+  afterPhoto: "Снимка „след“",
+  afterPhotoRequired: "Добави снимка „след“, за да маркираш като поправено.",
+  addAfterPhoto: "Добави снимка „след“",
+  routedTo: "Отдел",
+  reported: "Подаден",
+  location: "Място",
+  openMaps: "Отвори в карти",
+  waitingCitizen: "Чака потвърждение от гражданина.",
+  stats: {
+    open: "Отворени",
+    overdue: "Просрочени",
+    today: "Днес",
+    avgResponse: "Ср. време за реакция",
+  },
+};
+
+export const statusLabel: Record<Status, string> = {
+  new: "Нов",
+  accepted: "Приет",
+  in_progress: "В работа",
+  fixed: "Поправен",
+  confirmed: "Потвърден",
+  reopened: "Отворен отново",
+};
+
+export const statusHint: Record<Status, string> = {
+  new: "Сигналът е получен.",
+  accepted: "Общината пое сигнала.",
+  in_progress: "Екипът работи по него.",
+  fixed: "Общината го отбеляза като поправен.",
+  confirmed: "Гражданинът потвърди поправката.",
+  reopened: "Гражданинът каза, че не е поправено.",
+};
+
+const MONTHS = ["яну", "фев", "мар", "апр", "май", "юни", "юли", "авг", "сеп", "окт", "ное", "дек"];
+
+export function fmtDate(d: string | Date) {
+  const x = new Date(d);
+  return `${x.getDate()} ${MONTHS[x.getMonth()]}`;
+}
+
+export function fmtDateTime(d: string | Date) {
+  const x = new Date(d);
+  const hh = String(x.getHours()).padStart(2, "0");
+  const mm = String(x.getMinutes()).padStart(2, "0");
+  return `${fmtDate(x)}, ${hh}:${mm}`;
+}
+
+export function fmtAgo(d: string | Date) {
+  const s = Math.max(0, (Date.now() - new Date(d).getTime()) / 1000);
+  if (s < 60) return "току-що";
+  if (s < 3600) return `преди ${Math.floor(s / 60)} мин`;
+  if (s < 86400) return `преди ${Math.floor(s / 3600)} ч`;
+  const days = Math.floor(s / 86400);
+  return days === 1 ? "вчера" : `преди ${days} дни`;
+}
