@@ -1,4 +1,5 @@
 "use client";
+import { hideOnError } from "@/lib/img";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Camera, ExternalLink, List, Loader2, LogOut, Map as MapIcon, Users, Video, X } from "lucide-react";
@@ -211,7 +212,7 @@ export default function AdminClient({
                       <span className="h-10 w-1 shrink-0 rounded-full" style={{ background: s.overdue ? "var(--danger)" : statusColor(s.status) }} />
                       {s.photo_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={s.photo_url} alt="" className="h-12 w-12 shrink-0 rounded-xl bg-fill object-cover" loading="lazy" />
+                        <img onError={hideOnError} src={s.photo_url} alt="" className="h-12 w-12 shrink-0 rounded-xl bg-fill object-cover" loading="lazy" />
                       ) : (
                         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-fill text-ink-2">
                           <CategoryIcon name={getCategory(s.category_id)?.icon} />
@@ -352,11 +353,11 @@ function Drawer({ s, onClose, onChanged }: { s: RankedSignal; onClose: () => voi
           <div className={`grid gap-2 ${s.after_photo_url && s.status !== "reopened" ? "grid-cols-2" : "grid-cols-1"}`}>
             {s.photo_url && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={s.photo_url} alt={t.before} className="aspect-[4/3] w-full rounded-2xl bg-fill object-cover" />
+              <img onError={hideOnError} src={s.photo_url} alt={t.before} className="aspect-[4/3] w-full rounded-2xl bg-fill object-cover" />
             )}
             {s.after_photo_url && s.status !== "reopened" && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={s.after_photo_url} alt={t.after} className="aspect-[4/3] w-full rounded-2xl bg-fill object-cover" />
+              <img onError={hideOnError} src={s.after_photo_url} alt={t.after} className="aspect-[4/3] w-full rounded-2xl bg-fill object-cover" />
             )}
           </div>
 

@@ -1,4 +1,5 @@
 "use client";
+import { hideOnError } from "@/lib/img";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Inbox, MapPin, Users, Zap } from "lucide-react";
@@ -131,7 +132,7 @@ export default function HomeClient({
 function Thumb({ s }: { s: RankedSignal }) {
   return s.photo_url ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={s.photo_url} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" />
+    <img onError={hideOnError} src={s.photo_url} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" />
   ) : (
     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-fill text-ink-2">
       <CategoryIcon name={getCategory(s.category_id)?.icon} />
@@ -145,7 +146,7 @@ function Preview({ s }: { s: RankedSignal }) {
     <div className="px-5 pb-3 pt-1">
       {s.photo_url && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={s.photo_url} alt={s.category_name} className="mb-4 aspect-[4/3] w-full rounded-2xl bg-fill object-cover" />
+        <img onError={hideOnError} src={s.photo_url} alt={s.category_name} className="mb-4 aspect-[4/3] w-full rounded-2xl bg-fill object-cover" />
       )}
       <div className="flex items-start gap-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-fill">

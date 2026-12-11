@@ -37,11 +37,11 @@ Claude Code: take the first unchecked task, do only that, tick it, stop.
 - [x] "Нямам ток/вода" button + auto-alert rule (≥5 in 15 min, same neighborhood)
 - [ ] Try importing planned outages from official sites; keep manual fallback
 - [x] Stats strip: open, overdue, avg response time per department
-- [ ] camera/: video → blur people/vehicles → vision check → insert camera signal
+- [x] camera/: video → blur people/vehicles → vision check → insert camera signal
 - [x] "Камера" badge + "непотвърден" state for camera signals
 
 ## 3. Demo & submission (freeze features at 12 Dec ~12:30)
-- [ ] /seed → supabase/demo.sql with ~45 realistic Dobrich signals; load it
+- [x] /seed → supabase/demo.sql with ~45 realistic Dobrich signals; load it
 - [ ] /jury-test and fix top issues
 - [ ] Logo (PinIt), QR code to live URL, 5-min pitch slides
 - [ ] Loom demo video (≤3 min) following docs/PLAN.md demo script

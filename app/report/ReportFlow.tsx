@@ -1,4 +1,5 @@
 "use client";
+import { hideOnError } from "@/lib/img";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -417,7 +418,7 @@ export default function ReportFlow() {
             <p className="mt-1 text-[15px] text-ink-2">{t.dupBody}</p>
             {dups[0].photo_url && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={dups[0].photo_url} alt="" className="mt-4 aspect-[4/3] w-full rounded-2xl bg-fill object-cover" />
+              <img onError={hideOnError} src={dups[0].photo_url} alt="" className="mt-4 aspect-[4/3] w-full rounded-2xl bg-fill object-cover" />
             )}
             <div className="mt-3 flex flex-wrap items-center gap-2 text-[14px] text-ink-2">
               <StatusPill status={dups[0].status} />

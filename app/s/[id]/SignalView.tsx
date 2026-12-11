@@ -1,4 +1,5 @@
 "use client";
+import { hideOnError } from "@/lib/img";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, Loader2, MessageSquareText, Share2, Users, Video } from "lucide-react";
@@ -122,7 +123,7 @@ export default function SignalView({ initial, history: h0 }: { initial: RankedSi
           </div>
         ) : s.photo_url ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={s.photo_url} alt={s.category_name} className="mt-2 aspect-[4/3] w-full rounded-3xl bg-fill object-cover" />
+          <img onError={hideOnError} src={s.photo_url} alt={s.category_name} className="mt-2 aspect-[4/3] w-full rounded-3xl bg-fill object-cover" />
         ) : null}
 
         <div className="mt-4 flex items-start gap-3">
@@ -208,7 +209,7 @@ function Photo({ src, label, accent }: { src: string; label: string; accent?: bo
   return (
     <figure className="relative overflow-hidden rounded-2xl">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={label} className="aspect-[3/4] w-full bg-fill object-cover" />
+      <img onError={hideOnError} src={src} alt={label} className="aspect-[3/4] w-full bg-fill object-cover" />
       <figcaption
         className="absolute left-2 top-2 rounded-full px-2.5 py-1 text-[13px] font-semibold text-white"
         style={{ background: accent ? "var(--s-fixed)" : "rgba(0,0,0,.55)" }}
