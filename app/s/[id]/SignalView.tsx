@@ -204,7 +204,7 @@ export default function SignalView({ initial, history: h0 }: { initial: RankedSi
         </section>
 
         <section className="mt-5 h-48 overflow-hidden rounded-3xl">
-          <SignalsMap signals={[s]} selectedId={s.id} flyTo={[s.lat, s.lng]} />
+          <SignalsMap signals={[s]} selectedId={s.id} flyTo={[s.lat, s.lng]} toggleClassName="right-2 top-2" />
         </section>
         <p className="mb-6 mt-3 text-center text-[13px] text-ink-2">
           {t.routedTo}: {s.department_name}

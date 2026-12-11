@@ -46,7 +46,12 @@ export default function HomeClient({
   return (
     <main className="fixed inset-0 overflow-hidden">
       <div className="absolute inset-0">
-        <SignalsMap signals={signals} selectedId={selected} onSelect={setSelected} />
+        <SignalsMap
+          signals={signals}
+          selectedId={selected}
+          onSelect={setSelected}
+          toggleClassName="right-3 top-[calc(max(12px,env(safe-area-inset-top))+148px)]"
+        />
       </div>
 
       {/* Top bar */}

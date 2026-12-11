@@ -1,45 +1,44 @@
 "use client";
-import { useEffect, useMemo } from "react";
-import L from "leaflet";
-import { MapContainer, Marker, TileLayer, useMap, ZoomControl } from "react-leaflet";
+import { useEffect, useRef } from "react";
+import { Marker, NavigationControl } from "maplibre-gl";
 import { config } from "@/lib/config";
 import type { RankedSignal } from "@/lib/types";
-import { tileUrl, TILE_ATTR } from "./tiles";
+import { t } from "@/lib/strings.bg";
+import { BasemapToggle, MapError, useMaplibre } from "./useMaplibre";
 
 export type MapSignal = Pick<RankedSignal, "id" | "lat" | "lng" | "status" | "source"> & {
   overdue?: boolean;
 };
 
-function pinIcon(s: MapSignal, selected: boolean) {
-  const color = s.overdue && s.status !== "fixed" && s.status !== "confirmed" ? "var(--s-reopened)" : `var(--s-${s.status})`;
+function pinElement(s: MapSignal, selected: boolean, onClick?: () => void) {
+  const color =
+    s.overdue && s.status !== "fixed" && s.status !== "confirmed" ? "var(--s-reopened)" : `var(--s-${s.status})`;
   const size = selected ? 38 : 30;
   const cls = ["pin", selected && "pin-sel", s.overdue && "pin-overdue", s.source === "camera" && "pin-camera"]
     .filter(Boolean)
     .join(" ");
-  return L.divIcon({
-    className: "pin-icon",
-    html: `<div class="${cls}" style="background:${color}"></div>`,
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size * 1.2],
-  });
-}
-
-function FlyTo({ target }: { target: [number, number] | null }) {
-  const map = useMap();
-  useEffect(() => {
-    if (target) map.flyTo(target, Math.max(map.getZoom(), 16), { duration: 0.5 });
-  }, [target, map]);
-  return null;
-}
-
-function InvalidateOnResize() {
-  const map = useMap();
-  useEffect(() => {
-    const ro = new ResizeObserver(() => map.invalidateSize());
-    ro.observe(map.getContainer());
-    return () => ro.disconnect();
-  }, [map]);
-  return null;
+  const el = document.createElement("div");
+  el.className = "pin-icon";
+  el.style.width = el.style.height = `${size}px`;
+  el.style.zIndex = selected ? "2" : "1";
+  if (s.status === "confirmed" && !selected) el.style.opacity = "0.5";
+  el.innerHTML = `<div class="${cls}" style="background:${color}"></div>`;
+  if (onClick) {
+    el.tabIndex = 0;
+    el.setAttribute("role", "button");
+    el.setAttribute("aria-label", t.details);
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      onClick();
+    });
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        onClick();
+      }
+    });
+  }
+  return { el, size };
 }
 
 export default function SignalsMapInner({
@@ -48,46 +47,66 @@ export default function SignalsMapInner({
   onSelect,
   flyTo,
   zoomControl = false,
+  toggleClassName,
 }: {
   signals: MapSignal[];
   selectedId?: string | null;
   onSelect?: (id: string | null) => void;
   flyTo?: [number, number] | null;
   zoomControl?: boolean;
+  toggleClassName?: string;
 }) {
-  const url = useMemo(() => tileUrl(), []);
   const [[s, w], [n, e]] = config.map.bounds;
-  const maxBounds = L.latLngBounds([s - 0.03, w - 0.05], [n + 0.03, e + 0.05]);
-  // Render selected last so it is on top
-  const ordered = useMemo(
-    () => [...signals].sort((a, b) => Number(a.id === selectedId) - Number(b.id === selectedId)),
-    [signals, selectedId],
-  );
+  const { ref, map, mode, toggle, failed } = useMaplibre({
+    center: [config.map.center[1], config.map.center[0]],
+    zoom: config.map.zoom,
+    minZoom: 12,
+    maxZoom: 19,
+    maxBounds: [
+      [w - 0.05, s - 0.03],
+      [e + 0.05, n + 0.03],
+    ],
+  });
+
+  const onSelectRef = useRef(onSelect);
+  useEffect(() => {
+    onSelectRef.current = onSelect;
+  }, [onSelect]);
+
+  // Markers are DOM elements, so they survive basemap style switches.
+  useEffect(() => {
+    if (!map) return;
+    const markers = signals.map((sig) => {
+      const selected = sig.id === selectedId;
+      const { el, size } = pinElement(sig, selected, onSelectRef.current ? () => onSelectRef.current?.(sig.id) : undefined);
+      return new Marker({ element: el, anchor: "bottom", offset: [0, -size * 0.2] })
+        .setLngLat([sig.lng, sig.lat])
+        .addTo(map);
+    });
+    return () => markers.forEach((m) => m.remove());
+  }, [map, signals, selectedId]);
+
+  useEffect(() => {
+    if (!map || !zoomControl) return;
+    const ctl = new NavigationControl({ showCompass: false });
+    map.addControl(ctl, "bottom-right");
+    return () => {
+      map.removeControl(ctl);
+    };
+  }, [map, zoomControl]);
+
+  const fLat = flyTo?.[0];
+  const fLng = flyTo?.[1];
+  useEffect(() => {
+    if (!map || fLat == null || fLng == null) return;
+    map.flyTo({ center: [fLng, fLat], zoom: Math.max(map.getZoom(), 16), duration: 500 });
+  }, [map, fLat, fLng]);
+
   return (
-    <MapContainer
-      center={config.map.center}
-      zoom={config.map.zoom}
-      minZoom={12}
-      maxBounds={maxBounds}
-      zoomControl={false}
-      attributionControl
-      className="h-full w-full"
-    >
-      <TileLayer url={url} attribution={TILE_ATTR} maxZoom={19} />
-      {zoomControl && <ZoomControl position="bottomright" />}
-      <InvalidateOnResize />
-      <FlyTo target={flyTo ?? null} />
-      {ordered.map((sig) => (
-        <Marker
-          key={sig.id}
-          position={[sig.lat, sig.lng]}
-          icon={pinIcon(sig, sig.id === selectedId)}
-          zIndexOffset={sig.id === selectedId ? 1000 : 0}
-          opacity={sig.status === "confirmed" && sig.id !== selectedId ? 0.5 : 1}
-          eventHandlers={{ click: () => onSelect?.(sig.id) }}
-          keyboard
-        />
-      ))}
-    </MapContainer>
+    <div className="relative h-full w-full">
+      <div ref={ref} className="h-full w-full" />
+      <BasemapToggle mode={mode} onToggle={toggle} className={toggleClassName} />
+      {failed && <MapError />}
+    </div>
   );
 }

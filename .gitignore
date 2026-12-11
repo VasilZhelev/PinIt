@@ -14,3 +14,6 @@ __pycache__/
 next-env.d.ts
 *.tsbuildinfo
 *.pt
+
+# copied from node_modules by scripts/copy-maplibre-worker.mjs
+/public/maplibre-gl-worker.mjs

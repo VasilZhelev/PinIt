@@ -6,7 +6,7 @@ Claude Code: take the first unchecked task, do only that, tick it, stop.
 ## Status (for a fresh session)
 - Section 1 loop verified locally against live Supabase (report → dup/+1 → admin accept/in work/fixed with after-photo → reporter reject/confirm → realtime).
 - NEXT_PUBLIC_SUPABASE_URL is normalized in lib/supabase/url.ts (a trailing /rest/v1 is tolerated).
-- Map tiles: OSM standard (CARTO now needs a key). Neighborhood via Nominatim reverse geocode (lib/geo.ts).
+- Map: MapLibre GL + ArcGIS Basemap Styles v2 (satellite default, streets toggle) when NEXT_PUBLIC_ARCGIS_API_KEY is set; OSM raster fallback without key. Worker copied to public/ by scripts/copy-maplibre-worker.mjs. Neighborhood via Nominatim reverse geocode (lib/geo.ts).
 - Live: https://pin-it-xi.vercel.app/ (Vercel deploys from main).
 - Neighborhoods now match OSM names (config + demo.sql regenerated) — re-run supabase/demo.sql.
 - Submission files: README.md, docs/submission/ (QR, text).

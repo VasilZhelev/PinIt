@@ -22,6 +22,9 @@ export const t = {
   // map
   mapLoading: "Зареждане на картата…",
   mapEmpty: "Няма сигнали още. Бъди първият!",
+  mapSatellite: "Сателитен изглед",
+  mapStreets: "Карта с улици",
+  mapError: "Картата не се зареди. Провери връзката.",
   legend: "Легенда",
 
   // report step 1

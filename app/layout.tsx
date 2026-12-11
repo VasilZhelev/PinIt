@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "leaflet/dist/leaflet.css";
+import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
 import { config } from "@/lib/config";
 import { t } from "@/lib/strings.bg";
