@@ -1,9 +1,7 @@
 import { config } from "@/lib/config";
 import { t } from "@/lib/strings.bg";
-import { SplashReplay } from "./SplashReplay";
 
 // Shown on every full page load (first open and reload). Pure CSS: it fades itself out and never blocks the app.
-// Client-side returns from the staff area replay it via SplashReplay.
 export function Splash() {
   return (
     <>
@@ -16,7 +14,6 @@ export function Splash() {
           </div>
         </div>
       </div>
-      <SplashReplay />
     </>
   );
 }

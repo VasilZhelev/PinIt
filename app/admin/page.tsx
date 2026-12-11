@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: t.adminTitle };
 export default async function AdminPage() {
   if (!(await isStaff())) {
     return (
-      <main className="flex min-h-dvh items-center justify-center px-6 pb-[calc(96px+env(safe-area-inset-bottom))]">
+      <main className="anim-tab flex min-h-dvh items-center justify-center px-6 pb-[calc(96px+env(safe-area-inset-bottom))]">
         <div className="w-full max-w-sm text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icons/mark-128.png" alt="" width={64} height={64} className="mx-auto rounded-2xl" />

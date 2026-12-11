@@ -89,7 +89,7 @@ export default function AdminClient({
   const set = (k: keyof Filters) => (e: React.ChangeEvent<HTMLSelectElement>) => setF((x) => ({ ...x, [k]: e.target.value }));
 
   return (
-    <main className="flex h-dvh flex-col bg-bg pb-[calc(96px+env(safe-area-inset-bottom))]">
+    <main className="anim-tab flex h-dvh flex-col bg-bg pb-[calc(96px+env(safe-area-inset-bottom))]">
       <header className="flex items-center justify-between gap-3 border-b border-hair bg-card px-4 py-2 pt-safe lg:px-5">
         <Link href="/" className="flex items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}

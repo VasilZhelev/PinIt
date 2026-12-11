@@ -1,65 +1,127 @@
 "use client";
-import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { usePathname, useRouter } from "next/navigation";
 import { Building2, Map as MapIcon, Zap } from "lucide-react";
 import { tNav } from "@/lib/strings.bg";
 
 export type Tab = "map" | "outages";
 export const TABS_IDS: Tab[] = ["map", "outages"];
 
-const TABS: { id: Tab; label: string; Icon: typeof MapIcon; href: string }[] = [
+type NavId = Tab | "staff";
+const ITEMS: { id: NavId; label: string; Icon: typeof MapIcon; href: string }[] = [
   { id: "map", label: tNav.map, Icon: MapIcon, href: "/" },
   { id: "outages", label: tNav.outages, Icon: Zap, href: "/#outages" },
+  { id: "staff", label: tNav.staff, Icon: Building2, href: "/admin" },
 ];
+const indexOf = (id: NavId) => ITEMS.findIndex((i) => i.id === id);
 
-const item =
-  "flex h-[58px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[22px] text-[12px] font-medium transition-colors duration-200";
-const on = "tab-pop bg-white/12 text-accent";
-const off = "text-white/75 hover:text-white";
+/** Which home tab the URL hash points to. */
+export function tabFromHash(): Tab {
+  const h = typeof location === "undefined" ? "" : location.hash.slice(1);
+  return (TABS_IDS as string[]).includes(h) ? (h as Tab) : "map";
+}
 
-/**
- * Floating glass tab bar, pinned above the safe area. Shown on the home screen (tabs switch in place via
- * `onChange`) and on the staff page (`tab="staff"`, the other tabs link back home), so the menu never disappears.
- */
-export function TabBar({ tab, onChange }: { tab: Tab | "staff"; onChange?: (t: Tab) => void }) {
-  return (
-    <nav aria-label={tNav.tabs} className="pointer-events-none fixed inset-x-0 bottom-0 z-[1100] px-3 pb-safe">
-      <div className="glass-night pointer-events-auto mx-auto mb-2 flex max-w-md gap-1 rounded-[30px] p-1.5">
-        {TABS.map(({ id, label, Icon, href }) => {
-          const active = tab === id;
-          const body = (
-            <>
-              <Icon size={22} strokeWidth={active ? 2.4 : 1.8} aria-hidden />
-              {label}
-            </>
-          );
-          return onChange ? (
-            <button
-              key={id}
-              type="button"
-              onClick={() => onChange(id)}
-              aria-current={active ? "page" : undefined}
-              className={`${item} ${active ? on : off}`}
-            >
-              {body}
-            </button>
-          ) : (
-            <Link key={id} href={href} className={`${item} ${off}`}>
-              {body}
-            </Link>
-          );
-        })}
-        <Link
-          href="/admin"
-          aria-current={tab === "staff" ? "page" : undefined}
-          className={`${item} ${tab === "staff" ? on : off}`}
-        >
-          <Building2 size={22} strokeWidth={tab === "staff" ? 2.4 : 1.8} aria-hidden />
-          {tNav.staff}
-        </Link>
-      </div>
-    </nav>
-  );
+/** Record the direction of travel so screens can slide in from the correct side. */
+function setDirection(from: NavId, to: NavId) {
+  document.documentElement.dataset.tabDir = indexOf(to) >= indexOf(from) ? "right" : "left";
 }
 
 /** Space reserved at the bottom of scrolling tabs so content clears the tab bar. */
 export const TAB_BAR_SPACE = "pb-[calc(96px+env(safe-area-inset-bottom))]";
+
+/**
+ * Floating glass tab bar, mounted once in the root layout so it persists across "/" and "/admin".
+ * A single highlight pill slides between items; home tabs switch in place via the URL hash.
+ */
+export function TabBar() {
+  const path = usePathname();
+  const router = useRouter();
+  const [hashTab, setHashTab] = useState<Tab>("map");
+  // Tab the user just tapped: the pill moves at once, before the next page has loaded.
+  const [pending, setPending] = useState<NavId | null>(null);
+  // Resolves the running view transition once the new route has rendered.
+  const routeDone = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    if (typeof document !== "undefined" && "startViewTransition" in document) document.documentElement.classList.add("vt");
+  }, []);
+
+  useEffect(() => {
+    const read = () => {
+      setHashTab(tabFromHash());
+      setPending(null);
+    };
+    read();
+    routeDone.current?.();
+    routeDone.current = null;
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, [path]);
+
+  const onHome = path === "/";
+  const onStaff = path.startsWith("/admin");
+  if (!onHome && !onStaff) return null;
+  const active: NavId = pending ?? (onStaff ? "staff" : hashTab);
+  const idx = indexOf(active);
+
+  const go = (id: NavId) => {
+    if (id === active) return;
+    setDirection(active, id);
+    const sameRoute = onHome && id !== "staff";
+    const update = (): void | Promise<void> => {
+      if (sameRoute) {
+        // Same page: swap the hash without a navigation and let HomeClient render synchronously.
+        history.replaceState(null, "", id === "map" ? location.pathname : `#${id}`);
+        flushSync(() => window.dispatchEvent(new HashChangeEvent("hashchange")));
+        return;
+      }
+      flushSync(() => setPending(id));
+      return new Promise<void>((resolve) => {
+        routeDone.current = resolve;
+        setTimeout(resolve, 2000); // never leave the screen frozen if loading is slow
+        router.push(id === "staff" ? "/admin" : id === "map" ? "/" : `/#${id}`);
+      });
+    };
+    // iOS-style push: the browser snapshots both screens and slides between them (see globals.css).
+    const doc = document as Document & { startViewTransition?: (cb: () => void | Promise<void>) => unknown };
+    if (doc.startViewTransition) doc.startViewTransition(update);
+    else void update();
+  };
+
+  return (
+    <nav aria-label={tNav.tabs} className="pointer-events-none fixed inset-x-0 bottom-0 z-[1100] px-3 pb-safe">
+      <div className="tab-bar glass-night pointer-events-auto mx-auto mb-2 max-w-md rounded-[30px] p-1.5">
+        <div className="relative flex">
+          {/* Sliding highlight */}
+          <span
+            aria-hidden
+            className="tab-pill absolute inset-y-0 left-0 w-1/3 rounded-[22px] bg-white/12"
+            style={{ transform: `translateX(${idx * 100}%)` }}
+          />
+          {ITEMS.map(({ id, label, Icon, href }) => {
+            const on = id === active;
+            return (
+              <a
+                key={id}
+                href={href}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                  e.preventDefault();
+                  go(id);
+                }}
+                aria-current={on ? "page" : undefined}
+                className={`relative z-[1] flex h-[58px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[22px] text-[12px] font-medium transition-colors duration-300 ${
+                  on ? "tab-pop text-accent" : "text-white/75 hover:text-white"
+                }`}
+              >
+                <Icon size={22} strokeWidth={on ? 2.4 : 1.8} aria-hidden />
+                {label}
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </nav>
+  );
+}

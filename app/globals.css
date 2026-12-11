@@ -364,3 +364,34 @@ select.field {
   .pin-enter, .pin.pin-sel, .tab-pop svg, .anim-screen, .stagger > *, .num-pop { animation: none !important; }
   .pin-icon:hover .pin, .pin-icon:active .pin { scale: none; }
 }
+
+/* ── Bottom navigation transitions ───────────────────────────────────
+   Switching sections is an explicit user action, so these stay on even with
+   "reduce motion" (they are short and directional, like iOS navigation).
+   With View Transitions (html.vt): the old screen slides out, the new one slides
+   in from the side you moved toward, the tab bar stays put and the highlight
+   square moves onto the new tab. Without them: CSS fallback below. */
+.tab-pill { view-transition-name: tab-pill; }
+.tab-bar { view-transition-name: tab-bar; }
+html:not(.vt) .tab-pill { transition: transform 420ms cubic-bezier(0.32, 1.25, 0.5, 1); }
+html:not(.vt) .anim-tab { animation: tab-in-right 340ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+html:not(.vt)[data-tab-dir="left"] .anim-tab { animation-name: tab-in-left; }
+
+::view-transition-group(root) { animation-duration: 380ms; }
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 380ms; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+html[data-tab-dir="right"]::view-transition-old(root) { animation-name: vt-out-left; }
+html[data-tab-dir="right"]::view-transition-new(root) { animation-name: vt-in-right; }
+html[data-tab-dir="left"]::view-transition-old(root) { animation-name: vt-out-right; }
+html[data-tab-dir="left"]::view-transition-new(root) { animation-name: vt-in-left; }
+::view-transition-group(tab-pill) { animation-duration: 420ms; animation-timing-function: cubic-bezier(0.32, 1.25, 0.5, 1); }
+::view-transition-group(tab-bar) { animation: none; }
+::view-transition-old(tab-pill) { display: none; }
+::view-transition-new(tab-pill) { animation: none; }
+
+@keyframes vt-out-left { to { transform: translateX(-30%); opacity: 0.4; } }
+@keyframes vt-out-right { to { transform: translateX(30%); opacity: 0.4; } }
+@keyframes vt-in-right { from { transform: translateX(100%); } }
+@keyframes vt-in-left { from { transform: translateX(-100%); } }
+@keyframes tab-in-right { from { opacity: 0; translate: 60px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes tab-in-left { from { opacity: 0; translate: -60px 0; } to { opacity: 1; translate: 0 0; } }

@@ -3,7 +3,7 @@ import { hideOnError } from "@/lib/img";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Inbox, MapPin, Users } from "lucide-react";
-import { TabBar, TABS_IDS, type Tab } from "@/components/home/TabBar";
+import { tabFromHash, type Tab } from "@/components/home/TabBar";
 import { OutagesTab } from "@/components/home/OutagesTab";
 import { SignalsMap } from "@/components/map";
 import { Sheet } from "@/components/Sheet";
@@ -39,21 +39,17 @@ export default function HomeClient({
     return () => window.removeEventListener("pinit:mine", read);
   }, []);
 
-  // Tab lives in the URL hash so "back" from a signal returns to the same tab.
+  // Tab lives in the URL hash (the global TabBar changes it), so "back" from a signal returns to the same tab.
   useEffect(() => {
     const read = () => {
-      const h = location.hash.slice(1);
-      setTabState((TABS_IDS as string[]).includes(h) ? (h as Tab) : "map");
+      const next = tabFromHash();
+      setTabState(next);
+      if (next !== "map") setSelected(null);
     };
     read();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
   }, []);
-  const setTab = (t: Tab) => {
-    setTabState(t);
-    history.replaceState(null, "", t === "map" ? location.pathname : `#${t}`);
-    if (t !== "map") setSelected(null);
-  };
 
   const sel = signals.find((s) => s.id === selected) ?? null;
   const mine = useMemo(() => signals.filter((s) => mineIds.includes(s.id)), [signals, mineIds]);
@@ -61,7 +57,7 @@ export default function HomeClient({
   return (
     <main className="theme-night fixed inset-0 overflow-hidden">
       {/* Map tab (kept mounted so switching tabs is instant) */}
-      <div className={tab === "map" ? "absolute inset-0" : "invisible absolute inset-0 [&_*]:!invisible"} aria-hidden={tab !== "map"}>
+      <div className={tab === "map" ? "anim-tab absolute inset-0" : "invisible absolute inset-0 [&_*]:!invisible"} aria-hidden={tab !== "map"}>
         <SignalsMap
           signals={signals}
           selectedId={selected}
@@ -120,7 +116,6 @@ export default function HomeClient({
 
       {tab === "outages" && <OutagesTab initial={outages} warnings={warnings} />}
 
-      <TabBar tab={tab} onChange={setTab} />
 
       {/* Selected signal preview */}
       <Sheet open={!!sel} onClose={() => setSelected(null)} label={sel?.category_name ?? ""}>

@@ -8,6 +8,7 @@ import { ToastProvider } from "@/components/Toast";
 import { MySignalsWatcher } from "@/components/MySignalsWatcher";
 import { Splash } from "@/components/Splash";
 import { Haptics } from "@/components/Haptics";
+import { TabBar } from "@/components/home/TabBar";
 
 // Condensed numerals for big stats (speedometer-style). Labels stay in the system font.
 const num = Roboto_Condensed({ subsets: ["latin", "cyrillic"], weight: ["600", "700"], variable: "--font-num", display: "swap" });
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
           <MySignalsWatcher />
           <Haptics />
+          <TabBar />
         </ToastProvider>
       </body>
     </html>

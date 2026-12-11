@@ -138,7 +138,7 @@ export function OutagesTab({ initial, warnings = [] }: { initial: Outage[]; warn
   }
 
   return (
-    <div className={`anim-screen h-full overflow-y-auto pt-safe ${TAB_BAR_SPACE}`}>
+    <div className={`anim-tab h-full overflow-y-auto pt-safe ${TAB_BAR_SPACE}`}>
       <div className="mx-auto max-w-xl px-4">
         {/* Large title */}
         <header className="px-1 pt-5">
