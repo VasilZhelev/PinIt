@@ -2,9 +2,8 @@
 import { hideOnError } from "@/lib/img";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Inbox, MapPin, Users, Zap } from "lucide-react";
+import { ChevronRight, Inbox, MapPin, Users } from "lucide-react";
 import { TabBar, TABS_IDS, type Tab } from "@/components/home/TabBar";
-import { FeedTab } from "@/components/home/FeedTab";
 import { OutagesTab } from "@/components/home/OutagesTab";
 import { SignalsMap } from "@/components/map";
 import { Sheet } from "@/components/Sheet";
@@ -13,7 +12,7 @@ import { CategoryIcon } from "@/components/CategoryIcon";
 import { useLiveSignals } from "@/components/useLiveSignals";
 import { getCategory } from "@/lib/config";
 import { getMine } from "@/lib/reporter";
-import { fmtAgo, t, tOut } from "@/lib/strings.bg";
+import { fmtAgo, t } from "@/lib/strings.bg";
 import type { Outage, RankedSignal, WeatherWarning } from "@/lib/types";
 
 export default function HomeClient({
@@ -68,7 +67,7 @@ export default function HomeClient({
           selectedId={selected}
           onSelect={setSelected}
           pitch={45}
-          toggleClassName="right-4 top-[calc(max(12px,env(safe-area-inset-top))+132px)] !z-[1001]"
+          toggleClassName="right-4 top-[calc(max(12px,env(safe-area-inset-top))+80px)] !z-[1001]"
         />
         <div className="map-fade-top pointer-events-none absolute inset-x-0 top-0 z-[900] h-[300px]" />
 
@@ -89,10 +88,6 @@ export default function HomeClient({
                   {mineIds.length}
                 </span>
               )}
-            </button>
-            <span className="my-0.5 h-px w-7 bg-white/15" />
-            <button onClick={() => setTab("outages")} aria-label={tOut.link} title={tOut.link} className="flex h-12 w-12 items-center justify-center rounded-full text-[#ffd60a]">
-              <Zap size={22} aria-hidden />
             </button>
           </div>
         </header>
@@ -123,7 +118,6 @@ export default function HomeClient({
         </div>
       </div>
 
-      {tab === "feed" && <FeedTab signals={signals} loadError={loadError} />}
       {tab === "outages" && <OutagesTab initial={outages} warnings={warnings} />}
 
       <TabBar tab={tab} onChange={setTab} />
