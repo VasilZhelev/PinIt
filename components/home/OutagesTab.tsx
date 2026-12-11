@@ -321,7 +321,7 @@ export function OutagesTab({ initial, warnings = [] }: { initial: Outage[]; warn
       </div>
 
       {/* Neighborhood picker */}
-      <Sheet open={hoodOpen} onClose={() => setHoodOpen(false)} label={tOut.yourHood}>
+      <Sheet aboveTabBar open={hoodOpen} onClose={() => setHoodOpen(false)} label={tOut.yourHood}>
         <div className="px-4 pb-4">
           <div className="flex items-center justify-between px-1 pb-3 pt-1">
             <h2 className="text-[20px] font-bold">{tOut.yourHood}</h2>

@@ -14,6 +14,7 @@ import { resizeImage, uploadPhoto } from "@/lib/photo";
 import { OPEN_STATUSES, STATUSES, type HistoryRow, type RankedSignal, type Status } from "@/lib/types";
 import { loadHistory, staffLogout, updateSignal } from "./actions";
 import OutagesPanel from "./OutagesPanel";
+import { DeadlineTag, StatusTag } from "./StatusTags";
 import { tOut } from "@/lib/strings.bg";
 
 type Filters = { dept: string; hood: string; cat: string; status: string };
@@ -227,8 +228,8 @@ export default function AdminClient({
                           {[s.neighborhood, s.department_name, fmtAgo(s.created_at)].filter(Boolean).join(", ")}
                         </span>
                         <span className="mt-1 flex flex-wrap items-center gap-1.5">
-                          <StatusPill status={s.status} small />
-                          <DeadlineBadge deadline={s.deadline} overdue={s.overdue} status={s.status} small />
+                          <StatusTag status={s.status} />
+                          <DeadlineTag deadline={s.deadline} overdue={s.overdue} status={s.status} />
                         </span>
                       </span>
                       <span className="flex shrink-0 flex-col items-end gap-1">

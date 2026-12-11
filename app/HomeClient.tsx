@@ -118,12 +118,12 @@ export default function HomeClient({
 
 
       {/* Selected signal preview */}
-      <Sheet open={!!sel} onClose={() => setSelected(null)} label={sel?.category_name ?? ""}>
+      <Sheet aboveTabBar open={!!sel} onClose={() => setSelected(null)} label={sel?.category_name ?? ""}>
         {sel && <Preview s={sel} />}
       </Sheet>
 
       {/* My signals */}
-      <Sheet open={mineOpen} onClose={() => setMineOpen(false)} label={t.mySignals}>
+      <Sheet aboveTabBar open={mineOpen} onClose={() => setMineOpen(false)} label={t.mySignals}>
         <div className="px-5 pb-4 pt-2">
           <h2 className="mb-3 text-[22px] font-bold">{t.mySignals}</h2>
           {mine.length === 0 ? (
