@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Droplets, ExternalLink, Loader2, LocateFixed, Zap } from "lucide-react";
+import { CloudLightning, Droplets, ExternalLink, Loader2, LocateFixed, Zap } from "lucide-react";
 import { config, MUNI } from "@/lib/config";
 import { fmtDate, t, tHome, tOut } from "@/lib/strings.bg";
 import { getReporterToken } from "@/lib/reporter";
@@ -8,7 +8,7 @@ import { getSupabase, supabaseConfigured } from "@/lib/supabase/client";
 import { useToast } from "@/components/Toast";
 import { isActive, isRelevant } from "@/lib/outages";
 import { whichNeighborhood } from "@/app/actions";
-import type { Outage } from "@/lib/types";
+import type { Outage, WeatherWarning } from "@/lib/types";
 import { TAB_BAR_SPACE } from "./TabBar";
 
 const HOOD_KEY = "pinit_hood";
@@ -22,14 +22,16 @@ const KIND = {
 } as const;
 
 const hhmm = (d: string) => new Date(d).toLocaleTimeString("bg-BG", { hour: "2-digit", minute: "2-digit" });
+const WARN_COLOR = { yellow: "#ffd60a", orange: "#ff9f0a", red: "#ff453a" } as const;
 const SOURCE_LABEL: Record<string, string> = {
-  "energo-pro": "ЕНЕРГО-ПРО",
+  "erp-sever": "ЕРП Север",
+  "energo-pro": "ЕРП Север",
   "vik-dobrich": "ВиК Добрич",
   manual: "Общината",
   auto: "Граждани",
 };
 
-export function OutagesTab({ initial }: { initial: Outage[] }) {
+export function OutagesTab({ initial, warnings = [] }: { initial: Outage[]; warnings?: WeatherWarning[] }) {
   const toast = useToast();
   const [outages, setOutages] = useState(initial);
   const [hood, setHood] = useState("");
@@ -141,6 +143,23 @@ export function OutagesTab({ initial }: { initial: Outage[] }) {
         </div>
         <h1 className="mt-2 text-[40px] font-bold leading-none tracking-tight">{tOut.title}</h1>
 
+        {warnings.map((w) => (
+          <div
+            key={w.id}
+            role="alert"
+            className="mt-5 rounded-[22px] p-4"
+            style={{ background: `color-mix(in srgb, ${WARN_COLOR[w.level]} 16%, transparent)`, boxShadow: `inset 0 0 0 1px ${WARN_COLOR[w.level]}55` }}
+          >
+            <div className="caps flex items-center gap-1.5" style={{ color: WARN_COLOR[w.level] }}>
+              <CloudLightning size={15} aria-hidden /> {tOut.weatherLevel[w.level]} · {w.event}
+            </div>
+            {w.text && <p className="mt-1.5 line-clamp-3 text-[15px]">{w.text}</p>}
+            <p className="mt-1 text-[12px] text-ink-2">
+              {tOut.until(`${fmtDate(w.until)} ${hhmm(w.until)}`)} · НИМХ
+            </p>
+          </div>
+        ))}
+
         {/* Neighborhood */}
         <div className="caps mt-7 text-ink-2">
           {tOut.yourHood}
@@ -243,6 +262,8 @@ function List({ title, items, empty, hood }: { title: string; items: Outage[]; e
 function OutageRow({ o, mine }: { o: Outage; mine: boolean }) {
   const K = KIND[o.type];
   const [src, url] = (o.source ?? "").split("|");
+  // Daily bulletins (ВиК) have no hours: show "Днес" instead of 00:00.
+  const wholeDay = !o.ends_at && hhmm(o.starts_at) === "00:00";
   return (
     <li className="py-4">
       <div className="flex items-center gap-2">
@@ -257,12 +278,19 @@ function OutageRow({ o, mine }: { o: Outage; mine: boolean }) {
         {mine && <span className="ml-auto rounded-full bg-accent px-2.5 py-0.5 text-[12px] font-semibold text-white">{tOut.yourHood}</span>}
       </div>
       <div className="mt-2 flex items-baseline gap-3">
-        <span className="num text-[34px]">
-          {hhmm(o.starts_at)}
-          {o.ends_at && <span className="text-ink-3"> – </span>}
-          {o.ends_at && hhmm(o.ends_at)}
+        {wholeDay ? (
+          <span className="num text-[34px]">{tOut.today}</span>
+        ) : (
+          <span className="num text-[34px]">
+            {hhmm(o.starts_at)}
+            {o.ends_at && <span className="text-ink-3"> – </span>}
+            {o.ends_at && hhmm(o.ends_at)}
+          </span>
+        )}
+        <span className="text-[14px] text-ink-2">
+          {fmtDate(o.starts_at)}
+          {o.ends_at && fmtDate(o.ends_at) !== fmtDate(o.starts_at) && ` – ${fmtDate(o.ends_at)}`}
         </span>
-        <span className="text-[14px] text-ink-2">{fmtDate(o.starts_at)}</span>
       </div>
       {o.neighborhoods.length > 0 && <p className="mt-1 text-[16px] font-medium">{o.neighborhoods.join(", ")}</p>}
       {o.description && <p className="mt-1 line-clamp-3 text-[14px] text-ink-2">{o.description}</p>}

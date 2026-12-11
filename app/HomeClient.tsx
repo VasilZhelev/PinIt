@@ -15,7 +15,7 @@ import { useLiveSignals } from "@/components/useLiveSignals";
 import { config, getCategory } from "@/lib/config";
 import { getMine } from "@/lib/reporter";
 import { fmtAgo, t, tHome, tOut } from "@/lib/strings.bg";
-import type { Outage, RankedSignal } from "@/lib/types";
+import type { Outage, RankedSignal, WeatherWarning } from "@/lib/types";
 
 const LEGEND: [string, string][] = [
   ["var(--s-new)", "Нов"],
@@ -28,10 +28,12 @@ const LEGEND: [string, string][] = [
 export default function HomeClient({
   initial,
   outages,
+  warnings,
   loadError,
 }: {
   initial: RankedSignal[];
   outages: Outage[];
+  warnings: WeatherWarning[];
   loadError: "config" | "network" | null;
 }) {
   const { signals } = useLiveSignals(initial, "home-signals");
@@ -160,7 +162,7 @@ export default function HomeClient({
       </div>
 
       {tab === "feed" && <FeedTab signals={signals} loadError={loadError} />}
-      {tab === "outages" && <OutagesTab initial={outages} />}
+      {tab === "outages" && <OutagesTab initial={outages} warnings={warnings} />}
 
       <TabBar tab={tab} onChange={setTab} />
 

@@ -1,6 +1,7 @@
 import "server-only";
 import { hasSupabase, supabasePublic } from "./supabase/server";
 import { MUNI } from "./config";
+import { fetchPowerOutages, fetchWaterOutages, fetchWeatherWarnings } from "./liveSources";
 import { RANKED_COLUMNS, type HistoryRow, type Outage, type RankedSignal } from "./types";
 
 export type Loaded<T> = { data: T; error: null } | { data: null; error: "config" | "network" };
@@ -40,15 +41,25 @@ export async function loadSignal(
   };
 }
 
-/** Active and upcoming outages for the city (ended ones are hidden). */
+/** Active and upcoming outages: municipal ones from the DB + live ЕРП Север and ВиК Добрич feeds. */
 export async function loadOutages(): Promise<Outage[]> {
-  if (!hasSupabase()) return [];
-  const { data, error } = await supabasePublic()
-    .from("outages")
-    .select("*")
-    .eq("municipality_id", MUNI)
-    .or(`ends_at.is.null,ends_at.gte.${new Date().toISOString()}`)
-    .order("starts_at");
-  if (error) console.error("loadOutages", error.message);
-  return (data ?? []) as Outage[];
+  const db = async () => {
+    if (!hasSupabase()) return [] as Outage[];
+    const { data, error } = await supabasePublic()
+      .from("outages")
+      .select("*")
+      .eq("municipality_id", MUNI)
+      .or(`ends_at.is.null,ends_at.gte.${new Date().toISOString()}`)
+      .order("starts_at");
+    if (error) console.error("loadOutages", error.message);
+    return (data ?? []) as Outage[];
+  };
+  const [own, power, water] = await Promise.all([db(), fetchPowerOutages(), fetchWaterOutages()]);
+  const now = Date.now();
+  // Seeded demo rows are hidden now that real feeds exist.
+  return [...own.filter((o) => o.source !== "demo"), ...power, ...water]
+    .filter((o) => !o.ends_at || new Date(o.ends_at).getTime() >= now)
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
 }
+
+export { fetchWeatherWarnings };
