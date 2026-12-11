@@ -259,6 +259,13 @@ export const tOut = {
   nothingNow: "Няма спирания в града в момента.",
   nothingNext: "Няма обявени планирани спирания.",
   tapIfOff: "Няма ли ток или вода? Натисни долу.",
+  pickHood: "Избери квартал",
+  pickHoodHint: "За да видиш дали има ток и вода при теб.",
+  noOutage: "Няма спиране",
+  reportTitle: "Нямаш ток или вода?",
+  reportHint: "Съобщи. Съседите и общината ще видят.",
+  done: "Готово",
+  updated: "Обновява се на живо",
 };
 
 /** Short relative time for big numerals: "12 мин", "3 ч", "2 д". */
