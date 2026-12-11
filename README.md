@@ -40,7 +40,8 @@ Database (Supabase → SQL Editor), in order: `supabase/schema.sql`, `supabase/s
 | `NEXT_PUBLIC_MUNICIPALITY` | city config id, e.g. `dobrich` |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | public Supabase access |
 | `SUPABASE_SERVICE_ROLE_KEY` | server-only, staff actions |
-| `ANTHROPIC_API_KEY` | optional; without it the category is chosen by hand |
+| `OPENROUTER_API_KEY` | optional; AI photo → category via OpenRouter. Without it the category is chosen by hand |
+| `OPENROUTER_MODEL` | optional; default `anthropic/claude-haiku-5.5` |
 | `STAFF_DEMO_SECRET` | signs the demo staff cookie |
 
 ## Project map

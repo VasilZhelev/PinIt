@@ -23,7 +23,7 @@ Aim for award-level quality, not a template.
 - If the `frontend-design` plugin is installed, use it.
 
 ## Stack
-Next.js (App Router, TypeScript strict) + Tailwind, PWA, mobile-first · Supabase (Postgres + PostGIS, Storage bucket `photos`, Realtime) · Leaflet + OpenStreetMap (client-only) · Anthropic API for photo → category (`app/api/classify`, model `claude-haiku-5-5`, graceful fallback without key) · Vercel · Python camera demo in `camera/`.
+Next.js (App Router, TypeScript strict) + Tailwind, PWA, mobile-first · Supabase (Postgres + PostGIS, Storage bucket `photos`, Realtime) · Leaflet + OpenStreetMap (client-only) · OpenRouter API for photo → category (`app/api/classify`, model `anthropic/claude-haiku-5.5`, key `OPENROUTER_API_KEY`, graceful fallback without key) · Vercel · Python camera demo in `camera/`.
 You may add libraries that clearly save time (e.g. lucide-react, framer-motion, shadcn/ui); avoid heavy or exotic ones.
 
 ## Domain rules (keep these)

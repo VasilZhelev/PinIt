@@ -10,7 +10,7 @@ Claude Code: take the first unchecked task, do only that, tick it, stop.
 - Live: https://pin-it-xi.vercel.app/ (Vercel deploys from main).
 - Neighborhoods now match OSM names (config + demo.sql regenerated) — re-run supabase/demo.sql.
 - Submission files: README.md, docs/submission/ (QR, text).
-- Waiting on human: phone test; ANTHROPIC_API_KEY (classify returns null without it); run supabase/patch-01.sql.
+- Waiting on human: phone test; OPENROUTER_API_KEY (classify returns null without it); run supabase/patch-01.sql.
 - Known gap: reporter_token is readable via the public API (RLS select on signals); acceptable for demo.
 
 ## 0. Setup
