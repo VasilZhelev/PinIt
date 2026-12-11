@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { isStaff } from "@/lib/staff";
 import { loadSignals } from "@/lib/data";
@@ -14,7 +13,7 @@ export const metadata: Metadata = { title: t.adminTitle };
 export default async function AdminPage() {
   if (!(await isStaff())) {
     return (
-      <main className="flex min-h-dvh items-center justify-center px-6">
+      <main className="flex min-h-dvh items-center justify-center px-6 pb-[calc(96px+env(safe-area-inset-bottom))]">
         <div className="w-full max-w-sm text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icons/mark-128.png" alt="" width={64} height={64} className="mx-auto rounded-2xl" />
@@ -26,9 +25,6 @@ export default async function AdminPage() {
             </button>
           </form>
           <p className="mt-3 text-[13px] text-ink-2">{t.staffLoginHint}</p>
-          <Link href="/" className="mt-8 inline-flex min-h-[44px] items-center text-[15px] text-accent">
-            {t.successHome}
-          </Link>
         </div>
       </main>
     );
