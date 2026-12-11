@@ -34,7 +34,7 @@ export const TAB_BAR_SPACE = "pb-[calc(96px+env(safe-area-inset-bottom))]";
  * Floating glass tab bar, mounted once in the root layout so it persists across "/" and "/admin".
  * A single highlight pill slides between items; home tabs switch in place via the URL hash.
  */
-export function TabBar() {
+export function TabBar({ admin = false }: { admin?: boolean }) {
   const path = usePathname();
   const router = useRouter();
   const [hashTab, setHashTab] = useState<Tab>("map");
@@ -63,7 +63,9 @@ export function TabBar() {
   const onStaff = path.startsWith("/admin");
   if (!onHome && !onStaff) return null;
   const active: NavId = pending ?? (onStaff ? "staff" : hashTab);
-  const idx = indexOf(active);
+  // Citizens never see the staff tab; only admins do.
+  const items = admin ? ITEMS : ITEMS.filter((i) => i.id !== "staff");
+  const idx = Math.max(0, items.findIndex((i) => i.id === active));
 
   const go = (id: NavId) => {
     if (id === active) return;
@@ -96,10 +98,10 @@ export function TabBar() {
           {/* Sliding highlight */}
           <span
             aria-hidden
-            className="tab-pill absolute inset-y-0 left-0 w-1/3 rounded-[22px] bg-white/12"
-            style={{ transform: `translateX(${idx * 100}%)` }}
+            className="tab-pill absolute inset-y-0 left-0 rounded-[22px] bg-white/12"
+            style={{ width: `${100 / items.length}%`, transform: `translateX(${idx * 100}%)` }}
           />
-          {ITEMS.map(({ id, label, Icon, href }) => {
+          {items.map(({ id, label, Icon, href }) => {
             const on = id === active;
             return (
               <a

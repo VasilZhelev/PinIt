@@ -9,6 +9,7 @@ import { MySignalsWatcher } from "@/components/MySignalsWatcher";
 import { Splash } from "@/components/Splash";
 import { Haptics } from "@/components/Haptics";
 import { TabBar } from "@/components/home/TabBar";
+import { getMe } from "@/lib/auth";
 
 // Condensed numerals for big stats (speedometer-style). Labels stay in the system font.
 const num = Roboto_Condensed({ subsets: ["latin", "cyrillic"], weight: ["600", "700"], variable: "--font-num", display: "swap" });
@@ -31,7 +32,8 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const me = await getMe();
   return (
     <html lang="bg" className={num.variable}>
       <body>
@@ -40,7 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
           <MySignalsWatcher />
           <Haptics />
-          <TabBar />
+          <TabBar admin={me?.role === "admin"} />
         </ToastProvider>
       </body>
     </html>

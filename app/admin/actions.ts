@@ -1,28 +1,11 @@
 "use server";
-import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { isStaff, STAFF_COOKIE, staffToken } from "@/lib/staff";
+import { isStaff } from "@/lib/staff";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { MUNI } from "@/lib/config";
 import type { HistoryRow, Status } from "@/lib/types";
 
 type Result<T = null> = { ok: true; data: T } | { ok: false; error: string };
-
-export async function staffLogin() {
-  (await cookies()).set(STAFF_COOKIE, staffToken(), {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 7,
-  });
-  revalidatePath("/admin");
-}
-
-export async function staffLogout() {
-  (await cookies()).delete(STAFF_COOKIE);
-  revalidatePath("/admin");
-}
 
 const ALLOWED: Record<Status, Status[]> = {
   new: ["accepted", "in_progress", "fixed"],

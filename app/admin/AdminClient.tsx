@@ -12,7 +12,8 @@ import { config, getCategory } from "@/lib/config";
 import { fmtAgo, fmtDateTime, statusLabel, t } from "@/lib/strings.bg";
 import { resizeImage, uploadPhoto } from "@/lib/photo";
 import { OPEN_STATUSES, STATUSES, type HistoryRow, type RankedSignal, type Status } from "@/lib/types";
-import { loadHistory, staffLogout, updateSignal } from "./actions";
+import { loadHistory, updateSignal } from "./actions";
+import { signOut } from "@/app/login/actions";
 import OutagesPanel from "./OutagesPanel";
 import { DeadlineTag, StatusTag } from "./StatusTags";
 import { tOut } from "@/lib/strings.bg";
@@ -114,7 +115,7 @@ export default function AdminClient({
               </button>
             ))}
           </div>
-          <form action={staffLogout}>
+          <form action={signOut}>
             <button className="flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 text-[15px] text-ink-2" aria-label={t.logout}>
               <LogOut size={18} aria-hidden /> <span className="hidden sm:inline">{t.logout}</span>
             </button>
