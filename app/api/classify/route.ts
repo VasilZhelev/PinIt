@@ -44,7 +44,9 @@ function extractJson(text: string): unknown {
 }
 
 export async function POST(req: Request) {
-  const key = process.env.OPENROUTER_API_KEY;
+  // Accept an OpenRouter key (sk-or-…) also when it was saved as ANTHROPIC_API_KEY.
+  const legacy = process.env.ANTHROPIC_API_KEY?.startsWith("sk-or-") ? process.env.ANTHROPIC_API_KEY : undefined;
+  const key = process.env.OPENROUTER_API_KEY || legacy;
   if (!key) return Response.json(null);
   try {
     const { image } = (await req.json()) as { image?: string };
