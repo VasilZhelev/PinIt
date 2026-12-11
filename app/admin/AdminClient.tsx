@@ -12,6 +12,8 @@ import { fmtAgo, fmtDateTime, statusLabel, t } from "@/lib/strings.bg";
 import { resizeImage, uploadPhoto } from "@/lib/photo";
 import { OPEN_STATUSES, STATUSES, type HistoryRow, type RankedSignal, type Status } from "@/lib/types";
 import { loadHistory, staffLogout, updateSignal } from "./actions";
+import OutagesPanel from "./OutagesPanel";
+import { tOut } from "@/lib/strings.bg";
 
 type Filters = { dept: string; hood: string; cat: string; status: string };
 
@@ -37,6 +39,8 @@ export default function AdminClient({
   const [f, setF] = useState<Filters>({ dept: "", hood: "", cat: "", status: "open" });
   const [selected, setSelected] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<"list" | "map">("list");
+  const [tab, setTab] = useState<"signals" | "outages">("signals");
+  const [alertCount, setAlertCount] = useState(0);
   const [fresh, setFresh] = useState<Set<string>>(new Set());
   const known = useRef(new Set(initial.map((s) => s.id)));
 
@@ -119,6 +123,26 @@ export default function AdminClient({
       <div className="flex min-h-0 flex-1">
         {/* Left: stats, filters, list */}
         <section className={`flex min-h-0 w-full flex-col lg:w-[460px] lg:shrink-0 lg:border-r lg:border-hair ${mobileView === "map" ? "hidden lg:flex" : "flex"}`}>
+          <div className="flex gap-1 border-b border-hair bg-card p-2" role="tablist">
+            {(["signals", "outages"] as const).map((k) => (
+              <button
+                key={k}
+                role="tab"
+                aria-selected={tab === k}
+                onClick={() => setTab(k)}
+                className={`flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl text-[15px] font-semibold ${tab === k ? "bg-fill" : "text-ink-2"}`}
+              >
+                {k === "signals" ? tOut.tabSignals : tOut.tabOutages}
+                {k === "outages" && alertCount > 0 && (
+                  <span className="rounded-full bg-danger px-1.5 text-[12px] font-bold text-white">{alertCount}</span>
+                )}
+              </button>
+            ))}
+          </div>
+          <div className={tab === "outages" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+            <OutagesPanel onAlerts={setAlertCount} />
+          </div>
+          <div className={tab === "signals" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
           <div className="grid grid-cols-4 gap-px border-b border-hair bg-hair">
             <Stat label={t.stats.open} value={stats.open} />
             <Stat label={t.stats.overdue} value={stats.overdue} danger={stats.overdue > 0} onClick={() => setF((x) => ({ ...x, status: "overdue" }))} />
@@ -221,6 +245,7 @@ export default function AdminClient({
                 ))}
               </ul>
             )}
+          </div>
           </div>
         </section>
 

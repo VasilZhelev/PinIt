@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Inbox, MapPin, Users } from "lucide-react";
+import { ChevronRight, Inbox, MapPin, Users, Zap } from "lucide-react";
 import { SignalsMap } from "@/components/map";
 import { Sheet } from "@/components/Sheet";
 import { DeadlineBadge, StatusPill } from "@/components/StatusPill";
@@ -9,7 +9,7 @@ import { CategoryIcon } from "@/components/CategoryIcon";
 import { useLiveSignals } from "@/components/useLiveSignals";
 import { config, getCategory } from "@/lib/config";
 import { getMine } from "@/lib/reporter";
-import { fmtAgo, t } from "@/lib/strings.bg";
+import { fmtAgo, t, tOut } from "@/lib/strings.bg";
 import type { RankedSignal } from "@/lib/types";
 
 export default function HomeClient({
@@ -47,7 +47,7 @@ export default function HomeClient({
           <img src="/logo.svg" alt="" width={32} height={32} className="rounded-[9px]" />
           <div className="leading-tight">
             <div className="text-[17px] font-bold tracking-tight">PinIt</div>
-            <div className="text-[12px] text-ink-2">{config.name}</div>
+            <div className="text-[12px] text-ink-2">{config.name}. {t.promise}</div>
           </div>
         </div>
         <button
@@ -79,7 +79,9 @@ export default function HomeClient({
             {t.report}
           </Link>
           <div className="flex items-center justify-between px-2 pt-1.5">
-            <p className="text-[13px] font-medium text-ink-2">{t.promise}</p>
+            <Link href="/outages" className="flex min-h-[32px] items-center gap-1 text-[13px] font-medium text-accent">
+              <Zap size={14} aria-hidden /> {tOut.link}
+            </Link>
             <Link href="/admin" className="flex min-h-[32px] items-center text-[13px] font-medium text-accent">
               {t.staffLink}
             </Link>

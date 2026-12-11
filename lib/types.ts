@@ -63,3 +63,23 @@ export const SIGNAL_COLUMNS =
 
 export const RANKED_COLUMNS =
   SIGNAL_COLUMNS + ",category_name,department_id,department_name,deadline,overdue,priority";
+
+export type Outage = {
+  id: string;
+  municipality_id: string;
+  type: "power" | "water";
+  neighborhoods: string[];
+  description: string | null;
+  starts_at: string;
+  ends_at: string | null;
+  planned: boolean;
+  source: string | null;
+  created_at: string;
+};
+
+export type OutageAlert = {
+  type: "power" | "water";
+  neighborhood: string;
+  reports: number;
+  last_at: string;
+};

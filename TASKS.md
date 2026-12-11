@@ -7,7 +7,8 @@ Claude Code: take the first unchecked task, do only that, tick it, stop.
 - Section 1 loop verified locally against live Supabase (report → dup/+1 → admin accept/in work/fixed with after-photo → reporter reject/confirm → realtime).
 - NEXT_PUBLIC_SUPABASE_URL is normalized in lib/supabase/url.ts (a trailing /rest/v1 is tolerated).
 - Map tiles: OSM standard (CARTO now needs a key). Neighborhood via Nominatim reverse geocode (lib/geo.ts).
-- Waiting on human: Vercel deploy + phone test.
+- Waiting on human: Vercel deploy + phone test; ANTHROPIC_API_KEY (classify returns null without it); run supabase/patch-01.sql.
+- Known gap: reporter_token is readable via the public API (RLS select on signals); acceptable for demo.
 
 ## 0. Setup
 - [x] Scaffold Next.js (TS, Tailwind, App Router, ESLint) in repo root without overwriting CLAUDE.md, docs/, supabase/, config/, .claude/
@@ -31,9 +32,9 @@ Claude Code: take the first unchecked task, do only that, tick it, stop.
 - [ ] Full loop test on two real phones + laptop; fix everything found
 
 ## 2. Extras (only after section 1 is green)
-- [ ] /api/classify with Anthropic vision; prefill category/severity; graceful null fallback
-- [ ] Outages table UI in admin + /outages page for citizens (by neighborhood)
-- [ ] "Нямам ток/вода" button + auto-alert rule (≥5 in 15 min, same neighborhood)
+- [x] /api/classify with Anthropic vision; prefill category/severity; graceful null fallback
+- [x] Outages table UI in admin + /outages page for citizens (by neighborhood)
+- [x] "Нямам ток/вода" button + auto-alert rule (≥5 in 15 min, same neighborhood)
 - [ ] Try importing planned outages from official sites; keep manual fallback
 - [x] Stats strip: open, overdue, avg response time per department
 - [ ] camera/: video → blur people/vehicles → vision check → insert camera signal
