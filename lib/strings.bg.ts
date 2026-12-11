@@ -235,3 +235,65 @@ export const tOut = {
   empty: "Няма активни спирания.",
   required: "Избери поне един квартал и начало.",
 };
+
+/** Short relative time for big numerals: "12 мин", "3 ч", "2 д". */
+export function fmtAgoShort(d: string | Date) {
+  const s = Math.max(0, (Date.now() - new Date(d).getTime()) / 1000);
+  if (s < 3600) return `${Math.max(1, Math.floor(s / 60))} мин`;
+  if (s < 86400) return `${Math.floor(s / 3600)} ч`;
+  return `${Math.floor(s / 86400)} д`;
+}
+
+export const tNav = {
+  map: "Карта",
+  feed: "Сигнали",
+  stats: "Статистика",
+  staff: "Служители",
+  tabs: "Раздели",
+};
+
+export const tHome = {
+  live: "На живо",
+  openNow: "отворени",
+  overdue: "Просрочени",
+  fixed7: "Поправени · 7 дни",
+  today: "Днес",
+  reportSub: "Снимка и място · 30 секунди",
+};
+
+export const tFeed = {
+  title: "Сигнали",
+  subtitle: "Какво става в града сега",
+  all: "Всички",
+  open: "Отворени",
+  fixed: "Поправени",
+  overdue: "Просрочени",
+  empty: "Няма сигнали тук.",
+  deadline: "Срок",
+  confirmed: "Потвърдили",
+  reported: "Подаден",
+  dayShort: "д",
+  more: "Покажи още",
+  share: "Сподели",
+  linkCopied: "Линкът е копиран.",
+  cameraUnverified: "Камера · непотвърден",
+  overdueBy: (d: number) => `Просрочен с ${d} ${d === 1 ? "ден" : "дни"}`,
+};
+
+export const tStats = {
+  title: "Градът днес",
+  subtitle: (city: string) => `Сигнали · ${city}`,
+  openNow: "Отворени сега",
+  onTime: "Решени в срок",
+  newToday: "Нови днес",
+  inProgress: "В работа",
+  fixed7: "Поправени",
+  in7days: "за 7 дни",
+  overdue: "Просрочени",
+  avgFix: "До поправка",
+  confirmations: "Потвърждения",
+  days: "дни",
+  byDept: "По отдели",
+  deptLine: (fixed: number, total: number) => `${fixed} от ${total} решени`,
+  empty: "Още няма данни.",
+};

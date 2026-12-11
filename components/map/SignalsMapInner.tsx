@@ -48,6 +48,7 @@ export default function SignalsMapInner({
   flyTo,
   zoomControl = false,
   toggleClassName,
+  pitch = 0,
 }: {
   signals: MapSignal[];
   selectedId?: string | null;
@@ -55,6 +56,8 @@ export default function SignalsMapInner({
   flyTo?: [number, number] | null;
   zoomControl?: boolean;
   toggleClassName?: string;
+  /** Tilt in degrees (0 = flat). Tilted maps let the user tilt too. */
+  pitch?: number;
 }) {
   const [[s, w], [n, e]] = config.map.bounds;
   const { ref, map, mode, toggle, failed } = useMaplibre({
@@ -62,6 +65,9 @@ export default function SignalsMapInner({
     zoom: config.map.zoom,
     minZoom: 12,
     maxZoom: 19,
+    pitch,
+    maxPitch: pitch ? 60 : 0,
+    touchPitch: pitch > 0,
     maxBounds: [
       [w - 0.05, s - 0.03],
       [e + 0.05, n + 0.03],

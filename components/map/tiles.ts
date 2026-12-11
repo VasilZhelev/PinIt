@@ -46,3 +46,10 @@ export function saveMode(m: BasemapMode) {
     localStorage.setItem(KEY, m);
   } catch {}
 }
+
+/** Single raster tile URL for static map snippets (feed cards). Satellite with a key, OSM without. */
+export function rasterTile(z: number, x: number, y: number) {
+  return ARCGIS_KEY
+    ? `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?token=${encodeURIComponent(ARCGIS_KEY)}`
+    : `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
+}

@@ -24,14 +24,14 @@ export function useMaplibre(opts: Opts) {
     const initial = loadMode();
     setMode(initial);
     const m = new MLMap({
-      ...optsRef.current,
-      container: el,
-      style: basemapStyle(initial),
-      attributionControl: { compact: true, customAttribution: ESRI_ATTR },
       dragRotate: false,
       pitchWithRotate: false,
       touchPitch: false,
       maxPitch: 0,
+      ...optsRef.current,
+      container: el,
+      style: basemapStyle(initial),
+      attributionControl: { compact: true, customAttribution: ESRI_ATTR },
     });
     m.touchZoomRotate.disableRotation();
     // A style/auth failure leaves no basemap at all — show the error state. Single tile errors are ignored.
@@ -43,6 +43,10 @@ export function useMaplibre(opts: Opts) {
       if (!layers) setFailed(true);
     });
     m.on("styledata", () => setFailed(false));
+    // Start with the compact attribution collapsed ("i" button); long Esri credits cover small maps.
+    const collapse = () => el.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+    m.once("load", collapse);
+    m.once("idle", collapse);
     const ro = new ResizeObserver(() => m.resize());
     ro.observe(el);
     setMap(m);

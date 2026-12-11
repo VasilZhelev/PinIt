@@ -3,6 +3,10 @@ import { hideOnError } from "@/lib/img";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Inbox, MapPin, Users, Zap } from "lucide-react";
+import { TabBar, type Tab } from "@/components/home/TabBar";
+import { FeedTab } from "@/components/home/FeedTab";
+import { StatsTab } from "@/components/home/StatsTab";
+import { cityStats } from "@/lib/cityStats";
 import { SignalsMap } from "@/components/map";
 import { Sheet } from "@/components/Sheet";
 import { DeadlineBadge, StatusPill } from "@/components/StatusPill";
@@ -10,7 +14,7 @@ import { CategoryIcon } from "@/components/CategoryIcon";
 import { useLiveSignals } from "@/components/useLiveSignals";
 import { config, getCategory } from "@/lib/config";
 import { getMine } from "@/lib/reporter";
-import { fmtAgo, t, tOut } from "@/lib/strings.bg";
+import { fmtAgo, t, tHome, tOut } from "@/lib/strings.bg";
 import type { RankedSignal } from "@/lib/types";
 
 const LEGEND: [string, string][] = [
@@ -32,6 +36,7 @@ export default function HomeClient({
   const [selected, setSelected] = useState<string | null>(null);
   const [mineOpen, setMineOpen] = useState(false);
   const [mineIds, setMineIds] = useState<string[]>([]);
+  const [tab, setTabState] = useState<Tab>("map");
 
   useEffect(() => {
     const read = () => setMineIds(Object.keys(getMine()));
@@ -40,82 +45,122 @@ export default function HomeClient({
     return () => window.removeEventListener("pinit:mine", read);
   }, []);
 
+  // Tab lives in the URL hash so "back" from a signal returns to the same tab.
+  useEffect(() => {
+    const read = () => {
+      const h = location.hash.slice(1);
+      setTabState(h === "feed" || h === "stats" ? h : "map");
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
+  const setTab = (t: Tab) => {
+    setTabState(t);
+    history.replaceState(null, "", t === "map" ? location.pathname : `#${t}`);
+    if (t !== "map") setSelected(null);
+  };
+
   const sel = signals.find((s) => s.id === selected) ?? null;
   const mine = useMemo(() => signals.filter((s) => mineIds.includes(s.id)), [signals, mineIds]);
+  const st = useMemo(() => cityStats(signals), [signals]);
 
   return (
-    <main className="fixed inset-0 overflow-hidden">
-      <div className="absolute inset-0">
+    <main className="theme-night fixed inset-0 overflow-hidden">
+      {/* Map tab (kept mounted so switching tabs is instant) */}
+      <div className={tab === "map" ? "absolute inset-0" : "invisible absolute inset-0 [&_*]:!invisible"} aria-hidden={tab !== "map"}>
         <SignalsMap
           signals={signals}
           selectedId={selected}
           onSelect={setSelected}
-          toggleClassName="right-3 top-[calc(max(12px,env(safe-area-inset-top))+148px)]"
+          pitch={45}
+          toggleClassName="right-4 top-[calc(max(12px,env(safe-area-inset-top))+132px)] !z-[1001]"
         />
-      </div>
+        <div className="map-fade-top pointer-events-none absolute inset-x-0 top-0 z-[900] h-[300px]" />
 
-      {/* Top bar */}
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-[1000] flex items-start justify-between gap-2 px-3 pt-safe">
-        <div className="pointer-events-auto flex items-center gap-2.5 rounded-2xl bg-glass py-2 pl-2 pr-4 shadow-float backdrop-blur-xl">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.svg" alt="" width={32} height={32} className="rounded-[9px]" />
-          <div className="leading-tight">
-            <div className="text-[17px] font-bold tracking-tight">PinIt</div>
-            <div className="text-[12px] text-ink-2">{config.name}</div>
+        {/* HUD */}
+        <header className="pointer-events-none absolute inset-x-0 top-0 z-[1000] flex items-start justify-between gap-3 px-5 pt-safe">
+          <div className="pt-3 text-white">
+            <div className="caps flex items-center gap-2 text-white/85">
+              <span className="live-dot h-2 w-2 rounded-full bg-[#30d158]" aria-hidden />
+              {config.name} · {tHome.live}
+            </div>
+            <div className="mt-1 flex items-end gap-2">
+              <span className="num text-[104px] leading-[0.85] drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]">{st.open}</span>
+              <span className="pb-1.5 text-[22px] font-semibold text-white/90">{tHome.openNow}</span>
+            </div>
+            <div className="mt-3 flex items-baseline gap-5">
+              <span className="flex items-baseline gap-2">
+                <span className="caps text-white/70">{tHome.overdue}</span>
+                <span className="num text-[30px] text-[#ff6b61]">{st.overdue}</span>
+              </span>
+              <span className="flex items-baseline gap-2">
+                <span className="caps text-white/70">{tHome.today}</span>
+                <span className="num text-[30px]">+{st.newToday}</span>
+              </span>
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-medium text-white/80">
+              {LEGEND.map(([c, label]) => (
+                <span key={label} className="flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full" style={{ background: c }} />
+                  {label}
+                </span>
+              ))}
+            </div>
           </div>
-        </div>
-        <button
-          onClick={() => setMineOpen(true)}
-          aria-label={t.mySignals}
-          className="pointer-events-auto flex min-h-[48px] items-center gap-2 whitespace-nowrap rounded-2xl bg-glass px-4 text-[15px] font-semibold shadow-float backdrop-blur-xl"
-        >
-          <Inbox size={18} className="text-accent" aria-hidden />
-          {t.mine}
-          {mineIds.length > 0 && (
-            <span className="rounded-full bg-accent px-1.5 text-[12px] font-bold text-white">{mineIds.length}</span>
-          )}
-        </button>
-      </header>
 
-      {/* Legend */}
-      <div className="pointer-events-none absolute inset-x-0 top-[calc(max(12px,env(safe-area-inset-top))+60px)] z-[999] flex justify-center px-3">
-        <div className="flex items-center gap-2.5 whitespace-nowrap rounded-full bg-glass px-3 py-1.5 text-[12px] font-medium text-ink-2 shadow-float backdrop-blur-xl">
-          {LEGEND.map(([c, label]) => (
-            <span key={label} className="flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full" style={{ background: c }} />
-              {label}
+          {/* Right rail */}
+          <div className="glass-night pointer-events-auto mt-3 flex flex-col items-center rounded-full p-1">
+            <button
+              onClick={() => setMineOpen(true)}
+              aria-label={t.mySignals}
+              title={t.mySignals}
+              className="relative flex h-12 w-12 items-center justify-center rounded-full text-white"
+            >
+              <Inbox size={22} aria-hidden />
+              {mineIds.length > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 min-w-[20px] rounded-full bg-accent px-1 text-center text-[12px] font-bold leading-5 text-white">
+                  {mineIds.length}
+                </span>
+              )}
+            </button>
+            <span className="my-0.5 h-px w-7 bg-white/15" />
+            <Link href="/outages" aria-label={tOut.link} title={tOut.link} className="flex h-12 w-12 items-center justify-center rounded-full text-[#ffd60a]">
+              <Zap size={22} aria-hidden />
+            </Link>
+          </div>
+        </header>
+
+        {(loadError || signals.length === 0) && (
+          <div className="pointer-events-none absolute inset-x-0 top-1/2 z-[999] flex justify-center px-3">
+            <div className="glass-night rounded-full px-4 py-2 text-[14px] font-medium text-white">
+              {loadError === "config" ? t.notConfigured : loadError ? t.offline : t.mapEmpty}
+            </div>
+          </div>
+        )}
+
+        {/* Primary action */}
+        <div className="absolute inset-x-0 bottom-[calc(max(16px,env(safe-area-inset-bottom))+84px)] z-[1000] px-3">
+          <Link
+            href="/report"
+            className="mx-auto flex h-[72px] max-w-md items-center gap-3 rounded-[28px] bg-accent pl-3 pr-5 text-white shadow-[0_12px_40px_rgba(10,132,255,0.45)] transition-transform active:scale-[0.98]"
+          >
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/20">
+              <MapPin size={24} strokeWidth={2.4} aria-hidden />
             </span>
-          ))}
-        </div>
-      </div>
-
-      {/* Status messages */}
-      {(loadError || signals.length === 0) && (
-        <div className="pointer-events-none absolute inset-x-0 top-[calc(max(12px,env(safe-area-inset-top))+100px)] z-[999] flex justify-center px-3">
-          <div className="rounded-full bg-glass px-4 py-2 text-[14px] font-medium text-ink-2 shadow-float backdrop-blur-xl">
-            {loadError === "config" ? t.notConfigured : loadError ? t.offline : t.mapEmpty}
-          </div>
-        </div>
-      )}
-
-      {/* Primary action */}
-      <div className="absolute inset-x-0 bottom-0 z-[1000] px-4 pb-safe">
-        <div className="mx-auto max-w-md rounded-[24px] bg-glass p-2 shadow-float backdrop-blur-xl">
-          <p className="pb-1.5 pt-0.5 text-center text-[13px] font-medium text-ink-2">{t.promise}</p>
-          <Link href="/report" className="btn btn-primary h-[58px] w-full rounded-[18px] text-[19px]">
-            <MapPin size={22} strokeWidth={2.4} aria-hidden />
-            {t.report}
+            <span className="min-w-0 flex-1 leading-tight">
+              <span className="block text-[20px] font-bold">{t.report}</span>
+              <span className="block truncate text-[13px] font-medium text-white/80">{t.promise}</span>
+            </span>
+            <ChevronRight size={22} aria-hidden />
           </Link>
-          <div className="flex items-center justify-between px-2">
-            <Link href="/outages" className="flex min-h-[44px] items-center gap-1 text-[14px] font-medium text-accent">
-              <Zap size={14} aria-hidden /> {tOut.link}
-            </Link>
-            <Link href="/admin" className="flex min-h-[44px] items-center text-[14px] font-medium text-accent">
-              {t.staffLink}
-            </Link>
-          </div>
         </div>
       </div>
+
+      {tab === "feed" && <FeedTab signals={signals} loadError={loadError} />}
+      {tab === "stats" && <StatsTab signals={signals} loadError={loadError} />}
+
+      <TabBar tab={tab} onChange={setTab} />
 
       {/* Selected signal preview */}
       <Sheet open={!!sel} onClose={() => setSelected(null)} label={sel?.category_name ?? ""}>

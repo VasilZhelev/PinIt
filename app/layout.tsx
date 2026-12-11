@@ -1,10 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
+import { Roboto_Condensed } from "next/font/google";
 import { config } from "@/lib/config";
 import { t } from "@/lib/strings.bg";
 import { ToastProvider } from "@/components/Toast";
 import { MySignalsWatcher } from "@/components/MySignalsWatcher";
+
+// Condensed numerals for big stats (speedometer-style). Labels stay in the system font.
+const num = Roboto_Condensed({ subsets: ["latin", "cyrillic"], weight: ["600", "700"], variable: "--font-num", display: "swap" });
 
 export const metadata: Metadata = {
   title: config.appName,
@@ -26,7 +30,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="bg">
+    <html lang="bg" className={num.variable}>
       <body>
         <ToastProvider>
           {children}
