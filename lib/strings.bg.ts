@@ -36,6 +36,10 @@ export const t = {
   aiThinking: "Разпознаване…",
   aiSuggest: "Предложена категория",
   aiPeopleHint: "Опитай да снимаш без хора и номера.",
+  aiNotIssue: "Не прилича на проблем в града",
+  aiNotIssueHint: "Снимай самия проблем: дупка, лампа, контейнер…",
+  aiSeen: "Вижда се",
+  continueAnyway: "Продължи все пак",
 
   // report step 2
   locTitle: "Къде е проблемът?",

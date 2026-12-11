@@ -3,7 +3,7 @@ import { hideOnError } from "@/lib/img";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Camera, Check, ChevronLeft, ImageIcon, LocateFixed, Loader2, Sparkles, Users } from "lucide-react";
+import { AlertTriangle, Camera, Check, ChevronLeft, ImageIcon, LocateFixed, Loader2, Sparkles, Users } from "lucide-react";
 import { PickMap } from "@/components/map";
 import { Sheet } from "@/components/Sheet";
 import { CategoryIcon } from "@/components/CategoryIcon";
@@ -19,7 +19,13 @@ import type { Signal } from "@/lib/types";
 
 type Step = 1 | 2 | 3 | "done";
 type Upload = { state: "idle" | "uploading" | "done" | "error"; url: string | null };
-type Suggestion = { category: string; severity: number; has_people_or_plates: boolean } | null;
+type Suggestion = {
+  valid: boolean;
+  description: string;
+  category?: string | null;
+  severity?: number;
+  has_people_or_plates?: boolean;
+} | null;
 
 function distM(a: [number, number], b: [number, number]) {
   const toR = (d: number) => (d * Math.PI) / 180;
@@ -42,6 +48,7 @@ export default function ReportFlow() {
   const blobRef = useRef<Blob | null>(null);
   const [suggestion, setSuggestion] = useState<Suggestion>(null);
   const [classifying, setClassifying] = useState(false);
+  const aiNote = useRef("");
 
   // step 2
   const [center, setCenter] = useState<[number, number]>(config.map.center);
@@ -87,10 +94,20 @@ export default function ReportFlow() {
         signal: AbortSignal.timeout(12000),
       });
       const j = (await res.json()) as Suggestion;
-      if (j && getCategory(j.category)) {
-        setSuggestion(j);
-        setCategory((c) => c ?? j.category);
+      if (!j || typeof j.valid !== "boolean") return;
+      setSuggestion(j);
+      if (!j.valid) {
+        const prev = aiNote.current;
+        aiNote.current = "";
+        if (prev) setNote((n) => (n === prev ? "" : n));
+        return;
       }
+      const cat = j.category && getCategory(j.category) ? j.category : null;
+      if (cat) setCategory((c) => c ?? cat);
+      // Prefill the note with the AI description unless the user typed their own.
+      const prev = aiNote.current;
+      aiNote.current = j.description;
+      if (j.description) setNote((n) => (!n || n === prev ? j.description : n));
     } catch {
       /* AI is optional */
     } finally {
@@ -197,7 +214,7 @@ export default function ReportFlow() {
         lat: pos[0],
         lng: pos[1],
         token: getReporterToken(),
-        severity: suggestion?.severity,
+        severity: suggestion?.valid ? suggestion.severity : undefined,
       });
       if (!res.ok) {
         setSendErr(res.error === "config" ? t.notConfigured : t.sendError);
@@ -332,24 +349,56 @@ export default function ReportFlow() {
               <ImageIcon size={20} aria-hidden /> {t.choosePhoto}
             </label>
           )}
-          {(classifying || suggestion) && (
+          {classifying ? (
             <div className="mt-3 flex min-h-[44px] items-center gap-2 rounded-2xl bg-card px-4 py-2 text-[15px]">
               <Sparkles size={18} className="text-accent" aria-hidden />
-              {classifying ? (
-                <span className="text-ink-2">{t.aiThinking}</span>
-              ) : (
-                <span>
-                  {t.aiSuggest}: <b className="font-semibold">{getCategory(suggestion!.category)?.name}</b>
-                </span>
-              )}
+              <span className="text-ink-2">{t.aiThinking}</span>
             </div>
-          )}
+          ) : suggestion?.valid === false ? (
+            <div
+              role="alert"
+              className="mt-3 flex items-start gap-2.5 rounded-2xl px-4 py-3 text-[15px]"
+              style={{ background: "color-mix(in srgb, var(--danger) 12%, var(--card))" }}
+            >
+              <AlertTriangle size={18} className="mt-0.5 shrink-0 text-danger" aria-hidden />
+              <span>
+                <b className="font-semibold">{t.aiNotIssue}</b>
+                {suggestion.description && (
+                  <span className="block text-ink-2">
+                    {t.aiSeen}: {suggestion.description}
+                  </span>
+                )}
+                <span className="block text-ink-2">{t.aiNotIssueHint}</span>
+              </span>
+            </div>
+          ) : suggestion?.valid ? (
+            <div className="mt-3 flex min-h-[44px] items-start gap-2.5 rounded-2xl bg-card px-4 py-2.5 text-[15px]">
+              <Sparkles size={18} className="mt-0.5 shrink-0 text-accent" aria-hidden />
+              <span>
+                {suggestion.description && <span className="block font-semibold">{suggestion.description}</span>}
+                {suggestion.category && getCategory(suggestion.category) && (
+                  <span className="block text-ink-2">
+                    {t.aiSuggest}: {getCategory(suggestion.category)?.name}
+                  </span>
+                )}
+              </span>
+            </div>
+          ) : null}
           {suggestion?.has_people_or_plates && <p className="mt-2 text-[14px] text-ink-2">{t.aiPeopleHint}</p>}
           {photoErr && <p className="mt-3 text-[15px] text-danger">{photoErr}</p>}
           <div className="sticky bottom-0 mt-4 bg-bg pb-safe pt-2">
-            <button className="btn btn-primary w-full" disabled={!preview || processing} onClick={() => go(2)}>
+            <button
+              className="btn btn-primary w-full"
+              disabled={!preview || processing || suggestion?.valid === false}
+              onClick={() => go(2)}
+            >
               {t.next}
             </button>
+            {suggestion?.valid === false && (
+              <button className="btn btn-plain mt-2 w-full" onClick={() => go(2)}>
+                {t.continueAnyway}
+              </button>
+            )}
             {!preview && <p className="mt-2 text-center text-[13px] text-ink-2">{t.photoRequired}</p>}
           </div>
         </section>
