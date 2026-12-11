@@ -187,7 +187,9 @@ export default function SignalView({ initial, history: h0 }: { initial: RankedSi
                 {s.confirmations_count > 0 && t.confirmations(s.confirmations_count)}
               </>
             ) : (
-              t.confirmations(s.confirmations_count)
+              <span key={s.confirmations_count} className={plussed ? "num-pop" : undefined}>
+                {t.confirmations(s.confirmations_count)}
+              </span>
             )}
           </p>
           {!closed && !reporter && (

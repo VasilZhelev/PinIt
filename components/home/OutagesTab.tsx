@@ -135,7 +135,7 @@ export function OutagesTab({ initial, warnings = [] }: { initial: Outage[]; warn
   }
 
   return (
-    <div className={`h-full overflow-y-auto pt-safe ${TAB_BAR_SPACE}`}>
+    <div className={`anim-screen h-full overflow-y-auto pt-safe ${TAB_BAR_SPACE}`}>
       <div className="mx-auto max-w-xl px-5">
         <div className="caps flex items-center gap-2 pt-6 text-[#30d158]">
           <span className="live-dot h-2.5 w-2.5 rounded-full bg-[#30d158]" aria-hidden />
@@ -249,7 +249,7 @@ function List({ title, items, empty, hood }: { title: string; items: Outage[]; e
       {items.length === 0 ? (
         <p className="mt-3 text-[15px] text-ink-2">{empty}</p>
       ) : (
-        <ul className="mt-3 divide-y divide-hair">
+        <ul className="stagger mt-3 divide-y divide-hair">
           {items.map((o) => (
             <OutageRow key={o.id} o={o} mine={!!hood && o.neighborhoods.includes(hood)} />
           ))}

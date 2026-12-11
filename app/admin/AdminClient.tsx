@@ -93,7 +93,7 @@ export default function AdminClient({
       <header className="flex items-center justify-between gap-3 border-b border-hair bg-card px-4 py-2 pt-safe lg:px-5">
         <Link href="/" className="flex items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.svg" alt="" width={30} height={30} className="rounded-lg" />
+          <img src="/icons/mark-128.png" alt="" width={30} height={30} className="rounded-lg" />
           <div className="leading-tight">
             <div className="text-[16px] font-bold">{t.adminTitle}</div>
             <div className="text-[12px] text-ink-2">{config.name}</div>

@@ -1,20 +1,40 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { Marker, NavigationControl } from "maplibre-gl";
-import { config } from "@/lib/config";
+import { config, getCategory } from "@/lib/config";
+import { CategoryIcon } from "@/components/CategoryIcon";
 import type { RankedSignal } from "@/lib/types";
 import { t } from "@/lib/strings.bg";
 import { BasemapToggle, MapError, useMaplibre } from "./useMaplibre";
 
-export type MapSignal = Pick<RankedSignal, "id" | "lat" | "lng" | "status" | "source"> & {
+export type MapSignal = Pick<RankedSignal, "id" | "lat" | "lng" | "status" | "source" | "category_id"> & {
   overdue?: boolean;
 };
+
+// Category icon SVG markup, rendered once per icon+size and reused by every marker.
+const iconCache = new Map<string, string>();
+function iconSvg(name: string | undefined, size: number): string {
+  const key = `${name}|${size}`;
+  const hit = iconCache.get(key);
+  if (hit != null) return hit;
+  const html = renderToStaticMarkup(<CategoryIcon name={name} size={size} />);
+  iconCache.set(key, html);
+  return html;
+}
+
+const PIN_TAIL = 7;
+
+// Signals already shown on a map in this page; only new ones get the drop-in animation.
+const seenPins = new Set<string>();
 
 function pinElement(s: MapSignal, selected: boolean, onClick?: () => void) {
   const color =
     s.overdue && s.status !== "fixed" && s.status !== "confirmed" ? "var(--s-reopened)" : `var(--s-${s.status})`;
-  const size = selected ? 38 : 30;
-  const cls = ["pin", selected && "pin-sel", s.overdue && "pin-overdue", s.source === "camera" && "pin-camera"]
+  const size = selected ? 40 : 32;
+  const isNew = !seenPins.has(s.id);
+  seenPins.add(s.id);
+  const cls = ["pin", isNew && "pin-enter", selected && "pin-sel", s.overdue && "pin-overdue", s.source === "camera" && "pin-camera"]
     .filter(Boolean)
     .join(" ");
   const el = document.createElement("div");
@@ -22,7 +42,8 @@ function pinElement(s: MapSignal, selected: boolean, onClick?: () => void) {
   el.style.width = el.style.height = `${size}px`;
   el.style.zIndex = selected ? "2" : "1";
   if (s.status === "confirmed" && !selected) el.style.opacity = "0.5";
-  el.innerHTML = `<div class="${cls}" style="background:${color}"></div>`;
+  const icon = iconSvg(getCategory(s.category_id)?.icon, selected ? 20 : 16);
+  el.innerHTML = `<div class="${cls}" style="background:${color}">${icon}</div>`;
   if (onClick) {
     el.tabIndex = 0;
     el.setAttribute("role", "button");
@@ -38,7 +59,7 @@ function pinElement(s: MapSignal, selected: boolean, onClick?: () => void) {
       }
     });
   }
-  return { el, size };
+  return { el };
 }
 
 export default function SignalsMapInner({
@@ -84,8 +105,8 @@ export default function SignalsMapInner({
     if (!map) return;
     const markers = signals.map((sig) => {
       const selected = sig.id === selectedId;
-      const { el, size } = pinElement(sig, selected, onSelectRef.current ? () => onSelectRef.current?.(sig.id) : undefined);
-      return new Marker({ element: el, anchor: "bottom", offset: [0, -size * 0.2] })
+      const { el } = pinElement(sig, selected, onSelectRef.current ? () => onSelectRef.current?.(sig.id) : undefined);
+      return new Marker({ element: el, anchor: "bottom", offset: [0, -PIN_TAIL] })
         .setLngLat([sig.lng, sig.lat])
         .addTo(map);
     });
@@ -97,7 +118,12 @@ export default function SignalsMapInner({
     const ctl = new NavigationControl({ showCompass: false });
     map.addControl(ctl, "bottom-right");
     return () => {
-      map.removeControl(ctl);
+      // On unmount the map itself may already be destroyed (useMaplibre cleans up first).
+      try {
+        map.removeControl(ctl);
+      } catch {
+        /* map already removed */
+      }
     };
   }, [map, zoomControl]);
 

@@ -6,6 +6,8 @@ import { config } from "@/lib/config";
 import { t } from "@/lib/strings.bg";
 import { ToastProvider } from "@/components/Toast";
 import { MySignalsWatcher } from "@/components/MySignalsWatcher";
+import { Splash } from "@/components/Splash";
+import { Haptics } from "@/components/Haptics";
 
 // Condensed numerals for big stats (speedometer-style). Labels stay in the system font.
 const num = Roboto_Condensed({ subsets: ["latin", "cyrillic"], weight: ["600", "700"], variable: "--font-num", display: "swap" });
@@ -15,7 +17,7 @@ export const metadata: Metadata = {
   description: `${t.appTagline} ${t.promise}`,
   applicationName: config.appName,
   appleWebApp: { capable: true, title: "PinIt", statusBarStyle: "default" },
-  icons: { icon: "/logo.svg", apple: "/pwa-icon/180" },
+  icons: { icon: [{ url: "/icons/favicon-64.png", sizes: "64x64", type: "image/png" }], apple: "/icons/icon-180.png" },
 };
 
 export const viewport: Viewport = {
@@ -32,9 +34,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="bg" className={num.variable}>
       <body>
+        <Splash />
         <ToastProvider>
           {children}
           <MySignalsWatcher />
+          <Haptics />
         </ToastProvider>
       </body>
     </html>

@@ -28,7 +28,7 @@ export function TabBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void
               type="button"
               onClick={() => onChange(id)}
               aria-current={active ? "page" : undefined}
-              className={`${item} ${active ? "bg-white/12 text-accent" : "text-white/75 hover:text-white"}`}
+              className={`${item} ${active ? "tab-pop bg-white/12 text-accent" : "text-white/75 hover:text-white"}`}
             >
               <Icon size={22} strokeWidth={active ? 2.4 : 1.8} aria-hidden />
               {label}

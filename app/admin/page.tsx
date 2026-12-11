@@ -17,7 +17,7 @@ export default async function AdminPage() {
       <main className="flex min-h-dvh items-center justify-center px-6">
         <div className="w-full max-w-sm text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.svg" alt="" width={64} height={64} className="mx-auto rounded-2xl" />
+          <img src="/icons/mark-128.png" alt="" width={64} height={64} className="mx-auto rounded-2xl" />
           <h1 className="mt-5 text-[28px] font-bold leading-tight">{t.adminTitle}</h1>
           <p className="mt-1 text-[17px] text-ink-2">{config.name}</p>
           <form action={staffLogin} className="mt-8">

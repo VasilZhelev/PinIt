@@ -43,7 +43,7 @@ export function FeedTab({ signals, loadError }: { signals: RankedSignal[]; loadE
   );
 
   return (
-    <div className={`h-full overflow-y-auto pt-safe ${TAB_BAR_SPACE}`}>
+    <div className={`anim-screen h-full overflow-y-auto pt-safe ${TAB_BAR_SPACE}`}>
       <div className="mx-auto max-w-xl">
         <header className="px-5 pb-3 pt-6">
           <h1 className="text-[34px] font-bold leading-tight tracking-tight">{tFeed.title}</h1>
@@ -75,9 +75,11 @@ export function FeedTab({ signals, loadError }: { signals: RankedSignal[]; loadE
           <p className="px-5 py-16 text-center text-ink-2">{tFeed.empty}</p>
         ) : (
           <>
-            {list.slice(0, limit).map((s) => (
-              <FeedCard key={s.id} s={s} />
-            ))}
+            <div className="stagger">
+              {list.slice(0, limit).map((s) => (
+                <FeedCard key={s.id} s={s} />
+              ))}
+            </div>
             {list.length > limit && (
               <div className="px-5 py-4">
                 <button className="btn btn-tinted w-full" onClick={() => setLimit((l) => l + PAGE)}>

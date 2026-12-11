@@ -6,24 +6,15 @@ import { ChevronRight, Inbox, MapPin, Users, Zap } from "lucide-react";
 import { TabBar, TABS_IDS, type Tab } from "@/components/home/TabBar";
 import { FeedTab } from "@/components/home/FeedTab";
 import { OutagesTab } from "@/components/home/OutagesTab";
-import { cityStats } from "@/lib/cityStats";
 import { SignalsMap } from "@/components/map";
 import { Sheet } from "@/components/Sheet";
 import { DeadlineBadge, StatusPill } from "@/components/StatusPill";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { useLiveSignals } from "@/components/useLiveSignals";
-import { config, getCategory } from "@/lib/config";
+import { getCategory } from "@/lib/config";
 import { getMine } from "@/lib/reporter";
-import { fmtAgo, t, tHome, tOut } from "@/lib/strings.bg";
+import { fmtAgo, t, tOut } from "@/lib/strings.bg";
 import type { Outage, RankedSignal, WeatherWarning } from "@/lib/types";
-
-const LEGEND: [string, string][] = [
-  ["var(--s-new)", "Нов"],
-  ["var(--s-accepted)", "Приет"],
-  ["var(--s-in_progress)", "В работа"],
-  ["var(--s-fixed)", "Поправен"],
-  ["var(--s-reopened)", "Просрочен"],
-];
 
 export default function HomeClient({
   initial,
@@ -67,7 +58,6 @@ export default function HomeClient({
 
   const sel = signals.find((s) => s.id === selected) ?? null;
   const mine = useMemo(() => signals.filter((s) => mineIds.includes(s.id)), [signals, mineIds]);
-  const st = useMemo(() => cityStats(signals), [signals]);
 
   return (
     <main className="theme-night fixed inset-0 overflow-hidden">
@@ -83,35 +73,7 @@ export default function HomeClient({
         <div className="map-fade-top pointer-events-none absolute inset-x-0 top-0 z-[900] h-[300px]" />
 
         {/* HUD */}
-        <header className="pointer-events-none absolute inset-x-0 top-0 z-[1000] flex items-start justify-between gap-3 px-5 pt-safe">
-          <div className="pt-3 text-white">
-            <div className="caps flex items-center gap-2 text-white/85">
-              <span className="live-dot h-2 w-2 rounded-full bg-[#30d158]" aria-hidden />
-              {config.name} · {tHome.live}
-            </div>
-            <div className="mt-1 flex items-end gap-2">
-              <span className="num text-[104px] leading-[0.85] drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]">{st.open}</span>
-              <span className="pb-1.5 text-[22px] font-semibold text-white/90">{tHome.openNow}</span>
-            </div>
-            <div className="mt-3 flex items-baseline gap-5">
-              <span className="flex items-baseline gap-2">
-                <span className="caps text-white/70">{tHome.overdue}</span>
-                <span className="num text-[30px] text-[#ff6b61]">{st.overdue}</span>
-              </span>
-              <span className="flex items-baseline gap-2">
-                <span className="caps text-white/70">{tHome.today}</span>
-                <span className="num text-[30px]">+{st.newToday}</span>
-              </span>
-            </div>
-            <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-medium text-white/80">
-              {LEGEND.map(([c, label]) => (
-                <span key={label} className="flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full" style={{ background: c }} />
-                  {label}
-                </span>
-              ))}
-            </div>
-          </div>
+        <header className="pointer-events-none absolute inset-x-0 top-0 z-[1000] flex items-start justify-end gap-3 px-5 pt-safe">
 
           {/* Right rail */}
           <div className="glass-night pointer-events-auto mt-3 flex flex-col items-center rounded-full p-1">
