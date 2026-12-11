@@ -1,12 +1,12 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Marker, NavigationControl } from "maplibre-gl";
 import { config, getCategory } from "@/lib/config";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import type { RankedSignal } from "@/lib/types";
 import { t } from "@/lib/strings.bg";
-import { BasemapToggle, MapError, useMaplibre } from "./useMaplibre";
+import { BasemapToggle, hasBasemapChoice, MapError, useMaplibre } from "./useMaplibre";
 
 export type MapSignal = Pick<RankedSignal, "id" | "lat" | "lng" | "status" | "source" | "category_id"> & {
   overdue?: boolean;
@@ -95,6 +95,15 @@ export default function SignalsMapInner({
     ],
   });
 
+  // Tilted maps get a 3D ⇄ 2D switch next to the basemap button.
+  const [is3d, setIs3d] = useState(pitch > 0);
+  const toggle3d = () => {
+    if (!map) return;
+    const next = !is3d;
+    setIs3d(next);
+    map.easeTo({ pitch: next ? pitch : 0, bearing: next ? map.getBearing() : 0, duration: 600 });
+  };
+
   const onSelectRef = useRef(onSelect);
   useEffect(() => {
     onSelectRef.current = onSelect;
@@ -137,7 +146,29 @@ export default function SignalsMapInner({
   return (
     <div className="relative h-full w-full">
       <div ref={ref} className="h-full w-full" />
-      <BasemapToggle mode={mode} onToggle={toggle} className={toggleClassName} />
+      {pitch > 0 ? (
+        // Same glass pill as the profile/inbox rail above it, so the top-right reads as one control column.
+        <div className={`glass-night absolute z-[998] flex flex-col items-center rounded-full p-1 ${toggleClassName ?? "right-3 top-3"}`}>
+          <button
+            type="button"
+            onClick={toggle3d}
+            aria-label={is3d ? t.map2d : t.map3d}
+            title={is3d ? t.map2d : t.map3d}
+            aria-pressed={!is3d}
+            className="flex h-12 w-12 items-center justify-center rounded-full text-[15px] font-bold tracking-tight text-white"
+          >
+            {is3d ? "2D" : "3D"}
+          </button>
+          {hasBasemapChoice && (
+            <>
+              <span className="my-0.5 h-px w-7 bg-white/15" aria-hidden />
+              <BasemapToggle mode={mode} onToggle={toggle} inline />
+            </>
+          )}
+        </div>
+      ) : (
+        <BasemapToggle mode={mode} onToggle={toggle} className={toggleClassName} />
+      )}
       {failed && <MapError />}
     </div>
   );

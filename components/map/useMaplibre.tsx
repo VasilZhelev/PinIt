@@ -5,6 +5,9 @@ import { Layers, Satellite } from "lucide-react";
 import { t } from "@/lib/strings.bg";
 import { basemapStyle, ESRI_ATTR, hasArcgis, loadMode, saveMode, type BasemapMode } from "./tiles";
 
+/** Whether there is a second basemap to switch to (needs the ArcGIS key). */
+export const hasBasemapChoice = hasArcgis;
+
 // Worker is copied to /public by scripts/copy-maplibre-worker.mjs.
 setWorkerUrl("/maplibre-gl-worker.mjs");
 
@@ -71,10 +74,13 @@ export function BasemapToggle({
   mode,
   onToggle,
   className = "right-3 top-3",
+  inline = false,
 }: {
   mode: BasemapMode;
   onToggle: () => void;
   className?: string;
+  /** Rendered inside a positioned group instead of positioning itself. */
+  inline?: boolean;
 }) {
   if (!hasArcgis) return null;
   const label = mode === "satellite" ? t.mapStreets : t.mapSatellite;
@@ -84,9 +90,13 @@ export function BasemapToggle({
       onClick={onToggle}
       aria-label={label}
       title={label}
-      className={`absolute z-[998] flex h-11 w-11 items-center justify-center rounded-full bg-glass text-accent shadow-float backdrop-blur-xl ${className}`}
+      className={
+        inline
+          ? "flex h-12 w-12 items-center justify-center rounded-full text-white"
+          : `absolute z-[998] flex h-11 w-11 items-center justify-center rounded-full bg-glass text-accent shadow-float backdrop-blur-xl ${className}`
+      }
     >
-      {mode === "satellite" ? <Layers size={20} aria-hidden /> : <Satellite size={20} aria-hidden />}
+      {mode === "satellite" ? <Layers size={inline ? 22 : 20} aria-hidden /> : <Satellite size={inline ? 22 : 20} aria-hidden />}
     </button>
   );
 }

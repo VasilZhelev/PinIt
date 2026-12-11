@@ -67,7 +67,7 @@ export default function HomeClient({
           selectedId={selected}
           onSelect={setSelected}
           pitch={45}
-          toggleClassName="right-4 top-[calc(max(12px,env(safe-area-inset-top))+80px)] !z-[1001]"
+          toggleClassName="right-5 top-[calc(max(12px,env(safe-area-inset-top))+131px)] !z-[1001]"
         />
         <div className="map-fade-top pointer-events-none absolute inset-x-0 top-0 z-[900] h-[300px]" />
 
