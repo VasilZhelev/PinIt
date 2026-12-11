@@ -43,7 +43,7 @@ export default function PickMapInner({
         zoomControl={false}
         className="h-full w-full"
       >
-        <TileLayer url={url} attribution={TILE_ATTR} subdomains="abcd" maxZoom={20} />
+        <TileLayer url={url} attribution={TILE_ATTR} maxZoom={19} />
         <Tracker onMove={onMove} center={center} />
       </MapContainer>
       <div className="pointer-events-none absolute left-1/2 top-1/2 z-[500] -translate-x-1/2 -translate-y-full">

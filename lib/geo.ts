@@ -15,7 +15,10 @@ export async function reverseNeighborhood(lat: number, lng: number): Promise<str
     const candidates = [a.neighbourhood, a.suburb, a.quarter, a.city_district, a.residential].filter(
       Boolean,
     ) as string[];
+    const ALIASES: Record<string, string> = { "ЦГЧ": "Център", "Централна градска част": "Център" };
     for (const c of candidates) {
+      const alias = Object.keys(ALIASES).find((k) => c.includes(k));
+      if (alias && config.neighborhoods.includes(ALIASES[alias])) return ALIASES[alias];
       const hit = config.neighborhoods.find((n) => c.toLowerCase().includes(n.toLowerCase()));
       if (hit) return hit;
     }

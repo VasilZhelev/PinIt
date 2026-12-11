@@ -73,15 +73,17 @@ export default function HomeClient({
 
       {/* Primary action */}
       <div className="absolute inset-x-0 bottom-0 z-[1000] px-4 pb-safe">
-        <div className="mx-auto max-w-md">
-          <p className="mb-2 text-center text-[13px] font-medium text-ink-2 drop-shadow-[0_1px_0_var(--bg)]">{t.promise}</p>
-          <Link href="/report" className="btn btn-primary h-[58px] w-full text-[19px] shadow-float">
+        <div className="mx-auto max-w-md rounded-[24px] bg-glass p-2 shadow-float backdrop-blur-xl">
+          <Link href="/report" className="btn btn-primary h-[58px] w-full rounded-[18px] text-[19px]">
             <MapPin size={22} strokeWidth={2.4} aria-hidden />
             {t.report}
           </Link>
-          <Link href="/admin" className="mt-1 flex min-h-[36px] items-center justify-center text-[13px] text-ink-2">
-            {t.staffLink}
-          </Link>
+          <div className="flex items-center justify-between px-2 pt-1.5">
+            <p className="text-[13px] font-medium text-ink-2">{t.promise}</p>
+            <Link href="/admin" className="flex min-h-[32px] items-center text-[13px] font-medium text-accent">
+              {t.staffLink}
+            </Link>
+          </div>
         </div>
       </div>
 

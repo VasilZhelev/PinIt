@@ -73,7 +73,7 @@ export default function SignalsMapInner({
       attributionControl
       className="h-full w-full"
     >
-      <TileLayer url={url} attribution={TILE_ATTR} subdomains="abcd" maxZoom={20} />
+      <TileLayer url={url} attribution={TILE_ATTR} maxZoom={19} />
       {zoomControl && <ZoomControl position="bottomright" />}
       <InvalidateOnResize />
       <FlyTo target={flyTo ?? null} />

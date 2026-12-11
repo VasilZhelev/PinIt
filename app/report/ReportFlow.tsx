@@ -362,6 +362,7 @@ export default function ReportFlow() {
                   key={c.id}
                   role="radio"
                   aria-checked={on}
+                  aria-label={c.name}
                   onClick={() => {
                     setCategory(c.id);
                     setCatErr(false);

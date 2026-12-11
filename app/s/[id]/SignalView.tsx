@@ -32,6 +32,7 @@ export default function SignalView({ initial, history: h0 }: { initial: RankedSi
   }, [initial.id]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read localStorage after hydration
     setPlussed(getPlusOnes().includes(initial.id));
     const mine = getMine();
     if (initial.id in mine) {
@@ -114,7 +115,7 @@ export default function SignalView({ initial, history: h0 }: { initial: RankedSi
 
       <div className="px-4">
         {/* Photos */}
-        {s.after_photo_url && s.photo_url ? (
+        {s.after_photo_url && s.photo_url && s.status !== "reopened" ? (
           <div className="mt-2 grid grid-cols-2 gap-2">
             <Photo src={s.photo_url} label={t.before} />
             <Photo src={s.after_photo_url} label={t.after} accent />
@@ -154,10 +155,10 @@ export default function SignalView({ initial, history: h0 }: { initial: RankedSi
           <section className="mt-5 rounded-3xl bg-card p-4">
             <h2 className="text-[20px] font-semibold">{t.isItFixed}</h2>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <button className="btn btn-primary" disabled={busy} onClick={() => review(true)} style={{ background: "var(--s-confirmed)" }}>
+              <button className="btn btn-primary px-3" disabled={busy} onClick={() => review(true)} style={{ background: "#248A3D" }}>
                 {t.yesFixed}
               </button>
-              <button className="btn btn-danger" disabled={busy} onClick={() => review(false)}>
+              <button className="btn btn-danger whitespace-nowrap px-3" disabled={busy} onClick={() => review(false)}>
                 {t.notFixed}
               </button>
             </div>
@@ -222,8 +223,8 @@ const FLOW: Status[] = ["new", "accepted", "in_progress", "fixed", "confirmed"];
 
 function Timeline({ s, history }: { s: RankedSignal; history: HistoryRow[] }) {
   const rows = history.length ? history : [{ id: "x", to_status: "new" as Status, created_at: s.created_at, note: null, photo_url: null, from_status: null, signal_id: s.id }];
-  const reached = new Set(rows.map((r) => r.to_status));
-  const future = FLOW.filter((st) => !reached.has(st) && FLOW.indexOf(st) > FLOW.indexOf(s.status === "reopened" ? "new" : s.status));
+  const future: Status[] =
+    s.status === "reopened" ? ["in_progress", "fixed", "confirmed"] : FLOW.slice(FLOW.indexOf(s.status) + 1);
   return (
     <ol className="relative">
       {rows.map((r, i) => (
