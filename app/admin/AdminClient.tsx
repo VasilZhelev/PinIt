@@ -151,7 +151,7 @@ export default function AdminClient({
             <Stat label={t.stats.avgResponse} value={stats.avg} />
           </div>
           <div className="grid grid-cols-2 gap-2 border-b border-hair bg-card p-3">
-            <select className="field text-[15px]" value={f.status} onChange={set("status")} aria-label="Статус">
+            <select className={`field text-[15px] ${f.status !== "open" ? "is-set" : ""}`} value={f.status} onChange={set("status")} aria-label="Статус">
               <option value="open">{t.openOnly}</option>
               <option value="overdue">Просрочени</option>
               <option value="">{t.allStatuses}</option>
@@ -161,7 +161,7 @@ export default function AdminClient({
                 </option>
               ))}
             </select>
-            <select className="field text-[15px]" value={f.dept} onChange={set("dept")} aria-label="Отдел">
+            <select className={`field text-[15px] ${f.dept !== "" ? "is-set" : ""}`} value={f.dept} onChange={set("dept")} aria-label="Отдел">
               <option value="">{t.allDepartments}</option>
               {config.departments.map((d) => (
                 <option key={d.id} value={d.id}>
@@ -169,7 +169,7 @@ export default function AdminClient({
                 </option>
               ))}
             </select>
-            <select className="field text-[15px]" value={f.cat} onChange={set("cat")} aria-label="Категория">
+            <select className={`field text-[15px] ${f.cat !== "" ? "is-set" : ""}`} value={f.cat} onChange={set("cat")} aria-label="Категория">
               <option value="">{t.allCategories}</option>
               {config.categories.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -177,7 +177,7 @@ export default function AdminClient({
                 </option>
               ))}
             </select>
-            <select className="field text-[15px]" value={f.hood} onChange={set("hood")} aria-label="Квартал">
+            <select className={`field text-[15px] ${f.hood !== "" ? "is-set" : ""}`} value={f.hood} onChange={set("hood")} aria-label="Квартал">
               <option value="">{t.allNeighborhoods}</option>
               {hoods.map((n) => (
                 <option key={n} value={n}>
