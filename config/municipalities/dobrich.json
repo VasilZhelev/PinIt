@@ -1,0 +1,45 @@
+{
+  "id": "dobrich",
+  "name": "Добрич",
+  "appName": "PinIt Добрич",
+  "map": {
+    "center": [43.5726, 27.8273],
+    "zoom": 14,
+    "bounds": [[43.545, 27.790], [43.600, 27.870]]
+  },
+  "neighborhoods": [
+    "Център", "Дружба", "Балик", "Добротица", "Строител",
+    "Изгрев", "Русия", "Христо Ботев", "Иглика", "Рилци"
+  ],
+  "departments": [
+    { "id": "cleaning",   "name": "Чистота" },
+    { "id": "greenery",   "name": "Озеленяване" },
+    { "id": "vik",        "name": "ВиК Добрич", "external": true },
+    { "id": "lighting",   "name": "Улично осветление" },
+    { "id": "ecology",    "name": "Екология" },
+    { "id": "facilities", "name": "Благоустройство" },
+    { "id": "roads",      "name": "Пътища" },
+    { "id": "registry",   "name": "Деловодство" }
+  ],
+  "categories": [
+    { "id": "bin",        "name": "Препълнен контейнер",     "department": "cleaning",   "slaDays": 2,  "icon": "trash-2" },
+    { "id": "tree",       "name": "Паднало дърво/клон",      "department": "greenery",   "slaDays": 2,  "icon": "tree-deciduous" },
+    { "id": "water_leak", "name": "ВиК авария",              "department": "vik",        "slaDays": 1,  "icon": "droplets" },
+    { "id": "light",      "name": "Счупена лампа",           "department": "lighting",   "slaDays": 5,  "icon": "lamp" },
+    { "id": "dump",       "name": "Нерегламентирано сметище", "department": "ecology",    "slaDays": 7,  "icon": "recycle" },
+    { "id": "bench",      "name": "Счупена пейка/площадка",  "department": "facilities", "slaDays": 10, "icon": "armchair" },
+    { "id": "pothole",    "name": "Дупка на пътя",           "department": "roads",      "slaDays": 14, "icon": "construction" },
+    { "id": "other",      "name": "Друго",                   "department": "registry",   "slaDays": 10, "icon": "circle-help" }
+  ],
+  "outages": {
+    "powerSourceUrl": null,
+    "waterSourceUrl": null,
+    "alertMinReports": 5,
+    "alertWindowMinutes": 15
+  },
+  "branding": {
+    "accent": "#0A84FF",
+    "logo": "/logo.svg"
+  },
+  "_note": "Neighborhood list, departments and SLAs are hackathon defaults; confirm with the municipality. Fill outage source URLs after verifying the official pages."
+}
