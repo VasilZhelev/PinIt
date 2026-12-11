@@ -43,6 +43,10 @@ export const t = {
   aiNotIssueHint: "Снимай самия проблем: дупка, лампа, контейнер…",
   aiSeen: "Вижда се",
   continueAnyway: "Продължи все пак",
+  sendAnyway: "Изпрати все пак",
+  whereWhat: "Премести картата под пина и избери вида.",
+  addNote: "Добави бележка",
+  photoFirstHint: "После само мястото и вида. Готово за 30 секунди.",
 
   // report step 2
   locTitle: "Къде е проблемът?",
@@ -234,6 +238,24 @@ export const tOut = {
   activeList: "Активни и предстоящи",
   empty: "Няма активни спирания.",
   required: "Избери поне един квартал и начало.",
+  // citizen tab
+  liveIn: (h: string) => `Ток и вода · ${h}`,
+  liveCity: "Ток и вода · Добрич",
+  findHood: "Открий квартала ми",
+  findingHood: "Търся…",
+  hoodNotFound: "Не те открих в квартал. Избери ръчно.",
+  ok: "Има",
+  off: "Няма",
+  until: (s: string) => `до ${s}`,
+  reportedBy: (n: number) => `${n} съобщ.`,
+  inCity: "Сега в града",
+  next: "Предстоящи",
+  yourHood: "Твоят квартал",
+  source: "Източник",
+  sources: "Данните идват от ЕНЕРГО-ПРО, ВиК Добрич и от съобщения на граждани.",
+  nothingNow: "Няма спирания в града в момента.",
+  nothingNext: "Няма обявени планирани спирания.",
+  tapIfOff: "Няма ли ток или вода? Натисни долу.",
 };
 
 /** Short relative time for big numerals: "12 мин", "3 ч", "2 д". */
@@ -247,7 +269,7 @@ export function fmtAgoShort(d: string | Date) {
 export const tNav = {
   map: "Карта",
   feed: "Сигнали",
-  stats: "Статистика",
+  outages: "Ток и вода",
   staff: "Служители",
   tabs: "Раздели",
 };
@@ -278,22 +300,4 @@ export const tFeed = {
   linkCopied: "Линкът е копиран.",
   cameraUnverified: "Камера · непотвърден",
   overdueBy: (d: number) => `Просрочен с ${d} ${d === 1 ? "ден" : "дни"}`,
-};
-
-export const tStats = {
-  title: "Градът днес",
-  subtitle: (city: string) => `Сигнали · ${city}`,
-  openNow: "Отворени сега",
-  onTime: "Решени в срок",
-  newToday: "Нови днес",
-  inProgress: "В работа",
-  fixed7: "Поправени",
-  in7days: "за 7 дни",
-  overdue: "Просрочени",
-  avgFix: "До поправка",
-  confirmations: "Потвърждения",
-  days: "дни",
-  byDept: "По отдели",
-  deptLine: (fixed: number, total: number) => `${fixed} от ${total} решени`,
-  empty: "Още няма данни.",
 };

@@ -3,7 +3,7 @@ import { hideOnError } from "@/lib/img";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Camera, Check, ChevronLeft, ImageIcon, LocateFixed, Loader2, Sparkles, Users } from "lucide-react";
+import { AlertTriangle, Camera, Check, ChevronLeft, ImageIcon, LocateFixed, Loader2, PenLine, Send, Sparkles, Users } from "lucide-react";
 import { PickMap } from "@/components/map";
 import { Sheet } from "@/components/Sheet";
 import { CategoryIcon } from "@/components/CategoryIcon";
@@ -17,7 +17,7 @@ import { getSupabase, supabaseConfigured } from "@/lib/supabase/client";
 import { createSignal } from "@/app/actions";
 import type { Signal } from "@/lib/types";
 
-type Step = 1 | 2 | 3 | "done";
+type Step = 1 | 2 | "done";
 type Upload = { state: "idle" | "uploading" | "done" | "error"; url: string | null };
 type Suggestion = {
   valid: boolean;
@@ -60,6 +60,7 @@ export default function ReportFlow() {
   // step 3
   const [category, setCategory] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  const [noteOpen, setNoteOpen] = useState(false);
   const [catErr, setCatErr] = useState(false);
   const [sending, setSending] = useState(false);
   const [sendErr, setSendErr] = useState<string | null>(null);
@@ -131,6 +132,8 @@ export default function ReportFlow() {
       setSuggestion(null);
       if (supabaseConfigured()) startUpload(blob);
       classify(blob);
+      // One less tap: go straight to place + type; AI and upload finish in the background.
+      if (step === 1) go(2);
     } catch {
       setPhotoErr(t.photoError);
     } finally {
@@ -249,10 +252,10 @@ export default function ReportFlow() {
   }
 
   // Each step gets a history entry, so the phone's back gesture goes to the previous step, not off the page.
-  const go = (n: 2 | 3) => {
+  function go(n: 2) {
     history.pushState({ pinitStep: n }, "");
     setStep(n);
-  };
+  }
   // Re-open the location step where the user left the pin.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- only on step change
@@ -272,20 +275,23 @@ export default function ReportFlow() {
     else history.back();
   };
 
+
+  const blocked = suggestion?.valid === false;
+
   if (step === "done" && created) {
     const cat = getCategory(category)!;
     const dept = getDepartment(cat.department);
     const deadline = new Date(new Date(created.createdAt).getTime() + cat.slaDays * 86400000);
     return (
-      <main className="flex min-h-dvh flex-col items-center justify-center px-6 pb-safe pt-safe text-center">
-        <div className="anim-pin mb-6 flex h-24 w-24 items-center justify-center rounded-full" style={{ background: "color-mix(in srgb, var(--s-fixed) 16%, transparent)" }}>
-          <Check size={48} strokeWidth={2.6} style={{ color: "var(--s-fixed)" }} aria-hidden />
+      <main className="theme-night flex min-h-dvh flex-col items-center justify-center px-6 pb-safe pt-safe text-center">
+        <div className="anim-pin mb-8 flex h-28 w-28 items-center justify-center rounded-full bg-[#30d158] shadow-[0_0_60px_rgba(48,209,88,0.45)]">
+          <Check size={56} strokeWidth={3} className="text-black" aria-hidden />
         </div>
-        <h1 className="text-[30px] font-bold leading-tight">{t.successTitle}</h1>
+        <h1 className="text-[34px] font-bold leading-tight tracking-tight">{t.successTitle}</h1>
         <p className="mt-3 max-w-xs text-[17px] text-ink-2">{t.successBody(dept?.name ?? "Общината", fmtDate(deadline))}</p>
-        <p className="mt-2 max-w-xs text-[15px] text-ink-2">{t.successNotify}</p>
+        <p className="mt-2 max-w-xs text-[15px] text-ink-3">{t.successNotify}</p>
         <div className="mt-10 flex w-full max-w-sm flex-col gap-3">
-          <Link href={`/s/${created.id}`} className="btn btn-primary w-full">
+          <Link href={`/s/${created.id}`} className="btn btn-primary h-[60px] w-full rounded-[22px] text-[18px]">
             {t.successTrack}
           </Link>
           <Link href="/" className="btn btn-plain w-full">
@@ -297,190 +303,206 @@ export default function ReportFlow() {
   }
 
   const stepNum = step as number;
-  return (
-    <main className="flex h-dvh flex-col bg-bg">
-      <header className="relative z-[1001] flex items-center justify-between bg-bg px-2 pt-safe pb-2">
-        <button onClick={back} className="flex min-h-[44px] min-w-[44px] items-center gap-0.5 rounded-xl pr-2 text-[17px] text-accent" aria-label={t.back}>
-          <ChevronLeft size={28} aria-hidden /> {t.back}
-        </button>
-        <div className="flex items-center gap-1.5" aria-label={t.step(stepNum, 3)}>
-          {[1, 2, 3].map((n) => (
-            <span key={n} className="h-1.5 rounded-full transition-all" style={{ width: n === stepNum ? 22 : 8, background: n <= stepNum ? "var(--accent)" : "var(--ink-3)" }} />
-          ))}
-        </div>
-        <span className="min-w-[72px] pr-3 text-right text-[15px] text-ink-2">{t.step(stepNum, 3)}</span>
-      </header>
+  const dots = (
+    <div className="flex items-center gap-1.5" role="img" aria-label={t.step(stepNum, 2)}>
+      {[1, 2].map((n) => (
+        <span
+          key={n}
+          className="h-1.5 rounded-full transition-all"
+          style={{ width: n === stepNum ? 22 : 8, background: n <= stepNum ? "var(--accent)" : "rgba(255,255,255,0.3)" }}
+        />
+      ))}
+    </div>
+  );
+  const backBtn = (
+    <button
+      onClick={back}
+      aria-label={t.back}
+      className="glass-night flex h-11 w-11 items-center justify-center rounded-full text-white"
+    >
+      <ChevronLeft size={26} aria-hidden />
+    </button>
+  );
 
+  return (
+    <main className="theme-night fixed inset-0 flex flex-col overflow-hidden">
       {step === 1 && (
-        <section className="flex flex-1 flex-col overflow-y-auto px-5">
-          <h1 className="text-[30px] font-bold leading-tight">{t.photoTitle}</h1>
-          <p className="mt-1 text-[17px] text-ink-2">{t.photoHint}</p>
-          <label className="relative mt-5 flex min-h-[260px] flex-1 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-3xl bg-card shadow-sm">
+        <section className="flex flex-1 flex-col px-5 pb-safe pt-safe">
+          <header className="flex items-center justify-between pt-1">
+            {backBtn}
+            {dots}
+            <span className="w-11" />
+          </header>
+          <div className="caps mt-6 text-accent">{t.step(1, 2)}</div>
+          <h1 className="mt-1 text-[40px] font-bold leading-none tracking-tight">{t.photoTitle}</h1>
+          <p className="mt-2 text-[17px] text-ink-2">{t.photoFirstHint}</p>
+
+          <label className="relative mt-6 flex flex-1 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-[32px] bg-card-2 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]">
             <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={onFile} />
-            {preview ? (
-              <>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={preview} alt="" className="absolute inset-0 h-full w-full object-cover" />
-                <span className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-glass px-4 py-2 text-[15px] font-semibold backdrop-blur-xl">
-                  {t.retake}
-                </span>
-                {upload.state === "uploading" && (
-                  <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-glass backdrop-blur-xl">
-                    <Loader2 size={18} className="spin" aria-hidden />
-                  </span>
-                )}
-              </>
-            ) : processing ? (
+            {processing ? (
               <span className="flex items-center gap-2 text-ink-2">
-                <Loader2 className="spin" size={20} aria-hidden /> {t.photoProcessing}
+                <Loader2 className="spin" size={22} aria-hidden /> {t.photoProcessing}
               </span>
+            ) : preview ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={preview} alt="" className="absolute inset-0 h-full w-full object-cover" />
             ) : (
               <>
-                <span className="flex h-20 w-20 items-center justify-center rounded-full bg-accent text-white shadow-float">
-                  <Camera size={36} aria-hidden />
+                <span className="flex h-28 w-28 items-center justify-center rounded-full bg-accent text-white shadow-[0_12px_50px_rgba(62,166,255,0.5)]">
+                  <Camera size={48} aria-hidden />
                 </span>
-                <span className="mt-4 text-[19px] font-semibold">{t.takePhoto}</span>
+                <span className="mt-5 text-[22px] font-semibold">{t.takePhoto}</span>
               </>
             )}
           </label>
-          {!preview && (
-            <label className="btn btn-plain mt-3 w-full cursor-pointer">
-              <input type="file" accept="image/*" className="sr-only" onChange={onFile} />
-              <ImageIcon size={20} aria-hidden /> {t.choosePhoto}
-            </label>
-          )}
-          {classifying ? (
-            <div className="mt-3 flex min-h-[44px] items-center gap-2 rounded-2xl bg-card px-4 py-2 text-[15px]">
-              <Sparkles size={18} className="text-accent" aria-hidden />
-              <span className="text-ink-2">{t.aiThinking}</span>
-            </div>
-          ) : suggestion?.valid === false ? (
-            <div
-              role="alert"
-              className="mt-3 flex items-start gap-2.5 rounded-2xl px-4 py-3 text-[15px]"
-              style={{ background: "color-mix(in srgb, var(--danger) 12%, var(--card))" }}
-            >
-              <AlertTriangle size={18} className="mt-0.5 shrink-0 text-danger" aria-hidden />
-              <span>
-                <b className="font-semibold">{t.aiNotIssue}</b>
-                {suggestion.description && (
-                  <span className="block text-ink-2">
-                    {t.aiSeen}: {suggestion.description}
-                  </span>
-                )}
-                <span className="block text-ink-2">{t.aiNotIssueHint}</span>
-              </span>
-            </div>
-          ) : suggestion?.valid ? (
-            <div className="mt-3 flex min-h-[44px] items-start gap-2.5 rounded-2xl bg-card px-4 py-2.5 text-[15px]">
-              <Sparkles size={18} className="mt-0.5 shrink-0 text-accent" aria-hidden />
-              <span>
-                {suggestion.description && <span className="block font-semibold">{suggestion.description}</span>}
-                {suggestion.category && getCategory(suggestion.category) && (
-                  <span className="block text-ink-2">
-                    {t.aiSuggest}: {getCategory(suggestion.category)?.name}
-                  </span>
-                )}
-              </span>
-            </div>
-          ) : null}
-          {suggestion?.has_people_or_plates && <p className="mt-2 text-[14px] text-ink-2">{t.aiPeopleHint}</p>}
           {photoErr && <p className="mt-3 text-[15px] text-danger">{photoErr}</p>}
-          <div className="sticky bottom-0 mt-4 bg-bg pb-safe pt-2">
-            <button
-              className="btn btn-primary w-full"
-              disabled={!preview || processing || suggestion?.valid === false}
-              onClick={() => go(2)}
-            >
-              {t.next}
-            </button>
-            {suggestion?.valid === false && (
-              <button className="btn btn-plain mt-2 w-full" onClick={() => go(2)}>
-                {t.continueAnyway}
+          <div className="pb-2 pt-3">
+            {preview ? (
+              <button className="btn btn-primary h-[60px] w-full rounded-[22px] text-[18px]" onClick={() => go(2)}>
+                {t.next}
               </button>
+            ) : (
+              <label className="btn btn-plain w-full cursor-pointer text-white/80">
+                <input type="file" accept="image/*" className="sr-only" onChange={onFile} />
+                <ImageIcon size={20} aria-hidden /> {t.choosePhoto}
+              </label>
             )}
-            {!preview && <p className="mt-2 text-center text-[13px] text-ink-2">{t.photoRequired}</p>}
           </div>
         </section>
       )}
 
       {step === 2 && (
-        <section className="relative flex flex-1 flex-col">
-          <div className="px-5 pb-3">
-            <h1 className="text-[30px] font-bold leading-tight">{t.locTitle}</h1>
-            <p className="mt-1 text-[15px] text-ink-2">{locating ? t.locFinding : locMsg ?? t.locHint}</p>
-          </div>
-          <div className="relative flex-1 overflow-hidden">
-            <PickMap center={center} onMove={(la, ln) => setPos([la, ln])} />
+        <section className="flex flex-1 flex-col">
+          {/* Map: the pin stays centered, the map moves */}
+          <div className="relative -mb-6 flex-1">
+            <PickMap
+              center={center}
+              onMove={(la, ln) => setPos([la, ln])}
+              toggleClassName="right-4 bottom-[100px]"
+            />
+            <div className="map-fade-top pointer-events-none absolute inset-x-0 top-0 z-[900] h-40" />
+            <header className="absolute inset-x-0 top-0 z-[1000] px-4 pt-safe">
+              <div className="flex items-center justify-between pt-1">
+                {backBtn}
+                {dots}
+                <span className="w-11" />
+              </div>
+              <h1 className="mt-3 text-[28px] font-bold leading-tight text-white drop-shadow">{t.locTitle}</h1>
+              <p className="text-[14px] text-white/80 drop-shadow">{locating ? t.locFinding : locMsg ?? t.whereWhat}</p>
+            </header>
             <button
               onClick={locate}
-              className="absolute bottom-4 right-4 z-[600] flex h-12 w-12 items-center justify-center rounded-full bg-glass shadow-float backdrop-blur-xl"
+              className="glass-night absolute bottom-10 right-4 z-[600] flex h-12 w-12 items-center justify-center rounded-full text-white"
               aria-label={t.locMe}
             >
               {locating ? <Loader2 size={22} className="spin" aria-hidden /> : <LocateFixed size={22} className="text-accent" aria-hidden />}
             </button>
           </div>
-          <div className="bg-bg px-5 pb-safe pt-3">
-            <button className="btn btn-primary w-full" onClick={() => go(3)}>
-              {t.locConfirm}
-            </button>
-          </div>
-        </section>
-      )}
 
-      {step === 3 && (
-        <section className="flex flex-1 flex-col overflow-y-auto px-5">
-          <h1 className="text-[30px] font-bold leading-tight">{t.catTitle}</h1>
-          <div className="mt-4 grid grid-cols-2 gap-2.5" role="radiogroup" aria-label={t.catTitle}>
-            {config.categories.map((c) => {
-              const on = category === c.id;
-              return (
-                <button
-                  key={c.id}
-                  role="radio"
-                  aria-checked={on}
-                  aria-label={c.name}
-                  onClick={() => {
-                    setCategory(c.id);
-                    setCatErr(false);
-                  }}
-                  className="relative flex min-h-[84px] flex-col items-start justify-between gap-2 rounded-2xl p-3 text-left transition-colors"
-                  style={{
-                    background: on ? "color-mix(in srgb, var(--accent) 14%, var(--card))" : "var(--card)",
-                    boxShadow: on ? "inset 0 0 0 2px var(--accent)" : "none",
-                  }}
-                >
-                  <CategoryIcon name={c.icon} className={on ? "text-accent" : "text-ink-2"} />
-                  <span className="text-[15px] font-semibold leading-tight">{c.name}</span>
-                  {suggestion?.category === c.id && (
-                    <Sparkles size={14} className="absolute right-3 top-3 text-accent" aria-label={t.aiSuggest} />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-          {catErr && <p className="mt-2 text-[15px] text-danger">{t.catRequired}</p>}
-          <label className="mt-5 block text-[15px] font-medium text-ink-2" htmlFor="note">
-            {t.noteLabel}
-          </label>
-          <textarea
-            id="note"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            maxLength={500}
-            rows={2}
-            placeholder={t.notePlaceholder}
-            className="field mt-1.5 resize-none bg-card"
-          />
-          {sendErr && <p className="mt-3 text-[15px] text-danger">{sendErr}</p>}
-          <div className="sticky bottom-0 mt-auto bg-bg pb-safe pt-4">
-            <button className="btn btn-primary w-full" disabled={sending} onClick={() => submit(false)}>
+          {/* Sheet: photo + AI, type, note, send */}
+          <div className="relative z-[1000] rounded-t-[28px] bg-bg px-4 pb-safe pt-4 shadow-[0_-12px_40px_rgba(0,0,0,0.5)]">
+            <div className="flex items-center gap-3">
+              <label className="relative h-14 w-14 shrink-0 cursor-pointer overflow-hidden rounded-2xl bg-card-2" aria-label={t.retake}>
+                <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={onFile} />
+                {preview && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={preview} alt="" className="h-full w-full object-cover" />
+                )}
+                {upload.state === "uploading" && (
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/40">
+                    <Loader2 size={18} className="spin text-white" aria-hidden />
+                  </span>
+                )}
+              </label>
+              <div className="min-w-0 flex-1 text-[14px] leading-snug">
+                {classifying ? (
+                  <span className="flex items-center gap-1.5 text-ink-2">
+                    <Sparkles size={16} className="text-accent" aria-hidden /> {t.aiThinking}
+                  </span>
+                ) : blocked ? (
+                  <span role="alert" className="flex items-start gap-1.5">
+                    <AlertTriangle size={16} className="mt-0.5 shrink-0 text-danger" aria-hidden />
+                    <span>
+                      <b className="font-semibold text-danger">{t.aiNotIssue}</b>
+                      <span className="block text-ink-2">{t.aiNotIssueHint}</span>
+                    </span>
+                  </span>
+                ) : suggestion?.valid && suggestion.description ? (
+                  <span className="flex items-start gap-1.5">
+                    <Sparkles size={16} className="mt-0.5 shrink-0 text-accent" aria-hidden />
+                    <span className="line-clamp-2">{suggestion.description}</span>
+                  </span>
+                ) : (
+                  <span className="text-ink-2">{t.retake}</span>
+                )}
+                {suggestion?.has_people_or_plates && <span className="block text-ink-3">{t.aiPeopleHint}</span>}
+              </div>
+            </div>
+
+            <div className="caps mt-4 text-ink-2">{t.catTitle}</div>
+            <div className="no-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1" role="radiogroup" aria-label={t.catTitle}>
+              {[...config.categories]
+                .sort((a, b) => Number(b.id === suggestion?.category) - Number(a.id === suggestion?.category))
+                .map((c) => {
+                  const on = category === c.id;
+                  return (
+                    <button
+                      key={c.id}
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => {
+                        setCategory(c.id);
+                        setCatErr(false);
+                      }}
+                      className={`flex h-12 shrink-0 items-center gap-2 rounded-full pl-3 pr-4 text-[15px] font-semibold transition-colors ${
+                        on ? "bg-white text-black" : "bg-fill text-ink"
+                      }`}
+                    >
+                      <CategoryIcon name={c.icon} className={on ? "text-black" : "text-ink-2"} />
+                      {c.name}
+                      {suggestion?.category === c.id && <Sparkles size={14} className="text-accent" aria-label={t.aiSuggest} />}
+                    </button>
+                  );
+                })}
+            </div>
+            {catErr && <p className="mt-1 text-[14px] text-danger">{t.catRequired}</p>}
+
+            {noteOpen ? (
+              <textarea
+                id="note"
+                autoFocus
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                maxLength={500}
+                rows={2}
+                aria-label={t.noteLabel}
+                placeholder={t.notePlaceholder}
+                className="field mt-3 resize-none bg-card-2"
+              />
+            ) : (
+              <button
+                onClick={() => setNoteOpen(true)}
+                className="mt-2 flex min-h-[44px] w-full items-center gap-2 text-left text-[15px] text-ink-2"
+              >
+                <PenLine size={16} aria-hidden />
+                <span className="truncate">{note || t.addNote}</span>
+              </button>
+            )}
+
+            {sendErr && <p className="mt-2 text-[15px] text-danger">{sendErr}</p>}
+            <button
+              className="btn btn-primary mt-2 h-[60px] w-full rounded-[22px] text-[18px]"
+              disabled={sending}
+              onClick={() => submit(false)}
+            >
               {sending ? (
                 <>
                   <Loader2 size={20} className="spin" aria-hidden /> {t.sending}
                 </>
               ) : (
-                t.send
+                <>
+                  <Send size={20} aria-hidden /> {blocked ? t.sendAnyway : t.send}
+                </>
               )}
             </button>
           </div>

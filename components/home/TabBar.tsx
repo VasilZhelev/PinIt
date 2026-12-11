@@ -1,14 +1,15 @@
 "use client";
 import Link from "next/link";
-import { Activity, Building2, Map as MapIcon, Newspaper } from "lucide-react";
+import { Building2, Map as MapIcon, Newspaper, Zap } from "lucide-react";
 import { tNav } from "@/lib/strings.bg";
 
-export type Tab = "map" | "feed" | "stats";
+export type Tab = "map" | "feed" | "outages";
+export const TABS_IDS: Tab[] = ["map", "feed", "outages"];
 
 const TABS: { id: Tab; label: string; Icon: typeof MapIcon }[] = [
   { id: "map", label: tNav.map, Icon: MapIcon },
   { id: "feed", label: tNav.feed, Icon: Newspaper },
-  { id: "stats", label: tNav.stats, Icon: Activity },
+  { id: "outages", label: tNav.outages, Icon: Zap },
 ];
 
 const item =

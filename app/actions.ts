@@ -1,6 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { MUNI, getCategory, inBounds } from "@/lib/config";
+import { MUNI, config, getCategory, inBounds } from "@/lib/config";
 import { hasSupabase, supabaseAdmin, supabasePublic } from "@/lib/supabase/server";
 import { reverseNeighborhood } from "@/lib/geo";
 
@@ -71,4 +71,11 @@ export async function isReporter(id: string, token: string): Promise<boolean> {
   if (!hasService() || !token) return false;
   const { data } = await supabaseAdmin().from("signals").select("reporter_token").eq("id", id).maybeSingle();
   return !!data && data.reporter_token === token;
+}
+
+/** Neighborhood from GPS, only if it is one of the city's known neighborhoods. */
+export async function whichNeighborhood(lat: number, lng: number): Promise<string | null> {
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || !inBounds(lat, lng)) return null;
+  const h = await reverseNeighborhood(lat, lng);
+  return h && config.neighborhoods.includes(h) ? h : null;
 }

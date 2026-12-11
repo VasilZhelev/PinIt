@@ -3,9 +3,9 @@ import { hideOnError } from "@/lib/img";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Inbox, MapPin, Users, Zap } from "lucide-react";
-import { TabBar, type Tab } from "@/components/home/TabBar";
+import { TabBar, TABS_IDS, type Tab } from "@/components/home/TabBar";
 import { FeedTab } from "@/components/home/FeedTab";
-import { StatsTab } from "@/components/home/StatsTab";
+import { OutagesTab } from "@/components/home/OutagesTab";
 import { cityStats } from "@/lib/cityStats";
 import { SignalsMap } from "@/components/map";
 import { Sheet } from "@/components/Sheet";
@@ -15,7 +15,7 @@ import { useLiveSignals } from "@/components/useLiveSignals";
 import { config, getCategory } from "@/lib/config";
 import { getMine } from "@/lib/reporter";
 import { fmtAgo, t, tHome, tOut } from "@/lib/strings.bg";
-import type { RankedSignal } from "@/lib/types";
+import type { Outage, RankedSignal } from "@/lib/types";
 
 const LEGEND: [string, string][] = [
   ["var(--s-new)", "Нов"],
@@ -27,9 +27,11 @@ const LEGEND: [string, string][] = [
 
 export default function HomeClient({
   initial,
+  outages,
   loadError,
 }: {
   initial: RankedSignal[];
+  outages: Outage[];
   loadError: "config" | "network" | null;
 }) {
   const { signals } = useLiveSignals(initial, "home-signals");
@@ -49,7 +51,7 @@ export default function HomeClient({
   useEffect(() => {
     const read = () => {
       const h = location.hash.slice(1);
-      setTabState(h === "feed" || h === "stats" ? h : "map");
+      setTabState((TABS_IDS as string[]).includes(h) ? (h as Tab) : "map");
     };
     read();
     window.addEventListener("hashchange", read);
@@ -125,9 +127,9 @@ export default function HomeClient({
               )}
             </button>
             <span className="my-0.5 h-px w-7 bg-white/15" />
-            <Link href="/outages" aria-label={tOut.link} title={tOut.link} className="flex h-12 w-12 items-center justify-center rounded-full text-[#ffd60a]">
+            <button onClick={() => setTab("outages")} aria-label={tOut.link} title={tOut.link} className="flex h-12 w-12 items-center justify-center rounded-full text-[#ffd60a]">
               <Zap size={22} aria-hidden />
-            </Link>
+            </button>
           </div>
         </header>
 
@@ -158,7 +160,7 @@ export default function HomeClient({
       </div>
 
       {tab === "feed" && <FeedTab signals={signals} loadError={loadError} />}
-      {tab === "stats" && <StatsTab signals={signals} loadError={loadError} />}
+      {tab === "outages" && <OutagesTab initial={outages} />}
 
       <TabBar tab={tab} onChange={setTab} />
 

@@ -7,9 +7,11 @@ import { BasemapToggle, MapError, useMaplibre } from "./useMaplibre";
 export default function PickMapInner({
   center,
   onMove,
+  toggleClassName,
 }: {
   center: [number, number];
   onMove: (lat: number, lng: number) => void;
+  toggleClassName?: string;
 }) {
   const [[s, w], [n, e]] = config.map.bounds;
   const { ref, map, mode, toggle, failed } = useMaplibre({
@@ -52,7 +54,7 @@ export default function PickMapInner({
   return (
     <div className="relative h-full w-full">
       <div ref={ref} className="h-full w-full" />
-      <BasemapToggle mode={mode} onToggle={toggle} />
+      <BasemapToggle mode={mode} onToggle={toggle} className={toggleClassName} />
       <div className="pointer-events-none absolute left-1/2 top-1/2 z-[500] -translate-x-1/2 -translate-y-full">
         <svg width="44" height="56" viewBox="0 0 44 56" aria-hidden className="drop-shadow-lg">
           <path d="M22 2C11 2 2 10.7 2 21.6 2 36 22 54 22 54s20-18 20-32.4C42 10.7 33 2 22 2z" fill="var(--accent)" stroke="#fff" strokeWidth="3" />

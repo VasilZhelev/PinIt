@@ -1,7 +1,7 @@
 import "server-only";
 import { hasSupabase, supabasePublic } from "./supabase/server";
 import { MUNI } from "./config";
-import { RANKED_COLUMNS, type HistoryRow, type RankedSignal } from "./types";
+import { RANKED_COLUMNS, type HistoryRow, type Outage, type RankedSignal } from "./types";
 
 export type Loaded<T> = { data: T; error: null } | { data: null; error: "config" | "network" };
 
@@ -38,4 +38,17 @@ export async function loadSignal(
     data: { signal: s.data as unknown as RankedSignal | null, history: (h.data ?? []) as HistoryRow[] },
     error: null,
   };
+}
+
+/** Active and upcoming outages for the city (ended ones are hidden). */
+export async function loadOutages(): Promise<Outage[]> {
+  if (!hasSupabase()) return [];
+  const { data, error } = await supabasePublic()
+    .from("outages")
+    .select("*")
+    .eq("municipality_id", MUNI)
+    .or(`ends_at.is.null,ends_at.gte.${new Date().toISOString()}`)
+    .order("starts_at");
+  if (error) console.error("loadOutages", error.message);
+  return (data ?? []) as Outage[];
 }
