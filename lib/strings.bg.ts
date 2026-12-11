@@ -5,6 +5,7 @@ export const t = {
   promise: "Нито един сигнал без отговор.",
   report: "Подай сигнал",
   mySignals: "Моите сигнали",
+  mine: "Моите",
   noMySignals: "Още нямаш сигнали.",
   staffLink: "За служители",
   back: "Назад",
@@ -56,6 +57,8 @@ export const t = {
   // duplicate
   dupTitle: "Това ли е същият проблем?",
   dupBody: "Някой вече е подал сигнал наблизо.",
+  peopleSee: (n: number) => `${n} ${n === 1 ? "човек го вижда" : "души го виждат"}`,
+  yourSignal: "Твоят сигнал",
   dupConfirm: "+1 Потвърждавам",
   dupNew: "Не, нов е",
   dupThanks: "Благодарим! Сигналът стана по-важен.",
@@ -67,11 +70,11 @@ export const t = {
     `${dept} ще отговори до ${date}.`,
   successTrack: "Следи сигнала",
   successHome: "Към картата",
-  successNotify: "Ще те известим тук, когато има промяна.",
+  successNotify: "Следи статуса в „Моите сигнали“ на картата.",
 
   // signal page
   timeline: "История",
-  deadline: (s: string) => `Срок: ${s}`,
+  deadline: (s: string) => `Срок за поправка: ${s}`,
   overdueBy: (d: number) => `Просрочен с ${d} ${d === 1 ? "ден" : "дни"}`,
   daysLeft: (d: number) =>
     d <= 0 ? "Срок: днес" : `Срок: ${d} ${d === 1 ? "ден" : "дни"}`,
@@ -82,9 +85,9 @@ export const t = {
   staffReply: "Отговор от общината",
   before: "Преди",
   after: "След",
-  isItFixed: "Оправено ли е наистина?",
-  yesFixed: "Оправено е",
-  notFixed: "Не е оправено",
+  isItFixed: "Поправено ли е наистина?",
+  yesFixed: "Да, поправено",
+  notFixed: "Не е поправено",
   thanksConfirm: "Благодарим! Сигналът е затворен.",
   thanksReopen: "Сигналът е отворен отново.",
   notFound: "Сигналът не е намерен.",
@@ -96,7 +99,7 @@ export const t = {
 
   // toasts
   statusChanged: (cat: string, s: string) => `${cat}: ${s}`,
-  fixedToast: "Оправено! Виж преди и след.",
+  fixedToast: "Поправено! Виж преди и след.",
 
   // errors
   offline: "Няма интернет. Опитай пак.",
@@ -137,7 +140,7 @@ export const t = {
     open: "Отворени",
     overdue: "Просрочени",
     today: "Днес",
-    avgResponse: "Ср. време за реакция",
+    avgResponse: "Ср. време за поправка",
   },
 };
 
@@ -146,7 +149,7 @@ export const statusLabel: Record<Status, string> = {
   accepted: "Приет",
   in_progress: "В работа",
   fixed: "Поправен",
-  confirmed: "Потвърден",
+  confirmed: "Решен",
   reopened: "Отворен отново",
 };
 
@@ -184,6 +187,7 @@ export function fmtAgo(d: string | Date) {
 
 export const tOut = {
   title: "Ток и вода",
+  subtitle: "Спирания по квартали. Съобщи, ако нямаш ток или вода.",
   link: "Ток и вода",
   power: "Ток",
   water: "Вода",

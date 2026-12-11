@@ -25,10 +25,10 @@ export async function staffLogout() {
 }
 
 const ALLOWED: Record<Status, Status[]> = {
-  new: ["accepted", "in_progress"],
-  accepted: ["in_progress"],
+  new: ["accepted", "in_progress", "fixed"],
+  accepted: ["in_progress", "fixed"],
   in_progress: ["fixed"],
-  reopened: ["accepted", "in_progress"],
+  reopened: ["accepted", "in_progress", "fixed"],
   fixed: [],
   confirmed: [],
 };

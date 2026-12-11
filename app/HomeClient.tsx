@@ -13,6 +13,14 @@ import { getMine } from "@/lib/reporter";
 import { fmtAgo, t, tOut } from "@/lib/strings.bg";
 import type { RankedSignal } from "@/lib/types";
 
+const LEGEND: [string, string][] = [
+  ["var(--s-new)", "Нов"],
+  ["var(--s-accepted)", "Приет"],
+  ["var(--s-in_progress)", "В работа"],
+  ["var(--s-fixed)", "Поправен"],
+  ["var(--s-reopened)", "Просрочен"],
+];
+
 export default function HomeClient({
   initial,
   loadError,
@@ -48,24 +56,37 @@ export default function HomeClient({
           <img src="/logo.svg" alt="" width={32} height={32} className="rounded-[9px]" />
           <div className="leading-tight">
             <div className="text-[17px] font-bold tracking-tight">PinIt</div>
-            <div className="text-[12px] text-ink-2">{config.name}. {t.promise}</div>
+            <div className="text-[12px] text-ink-2">{config.name}</div>
           </div>
         </div>
         <button
           onClick={() => setMineOpen(true)}
-          className="pointer-events-auto flex min-h-[48px] items-center gap-2 rounded-2xl bg-glass px-4 text-[15px] font-semibold shadow-float backdrop-blur-xl"
+          aria-label={t.mySignals}
+          className="pointer-events-auto flex min-h-[48px] items-center gap-2 whitespace-nowrap rounded-2xl bg-glass px-4 text-[15px] font-semibold shadow-float backdrop-blur-xl"
         >
           <Inbox size={18} className="text-accent" aria-hidden />
-          {t.mySignals}
+          {t.mine}
           {mineIds.length > 0 && (
             <span className="rounded-full bg-accent px-1.5 text-[12px] font-bold text-white">{mineIds.length}</span>
           )}
         </button>
       </header>
 
+      {/* Legend */}
+      <div className="pointer-events-none absolute inset-x-0 top-[calc(max(12px,env(safe-area-inset-top))+60px)] z-[999] flex justify-center px-3">
+        <div className="flex items-center gap-2.5 whitespace-nowrap rounded-full bg-glass px-3 py-1.5 text-[12px] font-medium text-ink-2 shadow-float backdrop-blur-xl">
+          {LEGEND.map(([c, label]) => (
+            <span key={label} className="flex items-center gap-1">
+              <span className="h-2 w-2 rounded-full" style={{ background: c }} />
+              {label}
+            </span>
+          ))}
+        </div>
+      </div>
+
       {/* Status messages */}
       {(loadError || signals.length === 0) && (
-        <div className="pointer-events-none absolute inset-x-0 top-[88px] z-[999] flex justify-center px-3">
+        <div className="pointer-events-none absolute inset-x-0 top-[calc(max(12px,env(safe-area-inset-top))+100px)] z-[999] flex justify-center px-3">
           <div className="rounded-full bg-glass px-4 py-2 text-[14px] font-medium text-ink-2 shadow-float backdrop-blur-xl">
             {loadError === "config" ? t.notConfigured : loadError ? t.offline : t.mapEmpty}
           </div>
@@ -75,15 +96,16 @@ export default function HomeClient({
       {/* Primary action */}
       <div className="absolute inset-x-0 bottom-0 z-[1000] px-4 pb-safe">
         <div className="mx-auto max-w-md rounded-[24px] bg-glass p-2 shadow-float backdrop-blur-xl">
+          <p className="pb-1.5 pt-0.5 text-center text-[13px] font-medium text-ink-2">{t.promise}</p>
           <Link href="/report" className="btn btn-primary h-[58px] w-full rounded-[18px] text-[19px]">
             <MapPin size={22} strokeWidth={2.4} aria-hidden />
             {t.report}
           </Link>
-          <div className="flex items-center justify-between px-2 pt-1.5">
-            <Link href="/outages" className="flex min-h-[32px] items-center gap-1 text-[13px] font-medium text-accent">
+          <div className="flex items-center justify-between px-2">
+            <Link href="/outages" className="flex min-h-[44px] items-center gap-1 text-[14px] font-medium text-accent">
               <Zap size={14} aria-hidden /> {tOut.link}
             </Link>
-            <Link href="/admin" className="flex min-h-[32px] items-center text-[13px] font-medium text-accent">
+            <Link href="/admin" className="flex min-h-[44px] items-center text-[14px] font-medium text-accent">
               {t.staffLink}
             </Link>
           </div>

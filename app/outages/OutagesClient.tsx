@@ -123,6 +123,7 @@ export default function OutagesClient({ initial, loadError }: { initial: Outage[
         </Link>
       </header>
       <h1 className="mt-1 text-[32px] font-bold leading-tight">{tOut.title}</h1>
+      <p className="mt-1 text-[17px] text-ink-2">{tOut.subtitle}</p>
 
       <label htmlFor="hood" className="mt-5 block text-[15px] font-medium text-ink-2">
         {tOut.hoodLabel}
@@ -141,8 +142,8 @@ export default function OutagesClient({ initial, loadError }: { initial: Outage[
           <button
             key={k}
             onClick={() => report(k)}
-            disabled={busy !== null}
-            className="flex min-h-[92px] flex-col items-start justify-between rounded-2xl bg-card p-3.5 text-left"
+            disabled={busy !== null || !hood}
+            className="flex min-h-[92px] flex-col items-start justify-between rounded-2xl bg-card p-3.5 text-left disabled:opacity-40"
           >
             {busy === k ? <Loader2 size={24} className="spin" aria-hidden /> : <TypeIcon type={k} size={24} />}
             <span className="text-[17px] font-semibold">{k === "power" ? tOut.noPower : tOut.noWater}</span>

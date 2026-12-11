@@ -180,7 +180,16 @@ export default function SignalView({ initial, history: h0 }: { initial: RankedSi
         {/* +1 */}
         <section className="mt-5 flex items-center gap-3 rounded-3xl bg-card p-4">
           <Users size={22} className="shrink-0 text-ink-2" aria-hidden />
-          <p className="flex-1 text-[15px]">{t.confirmations(s.confirmations_count)}</p>
+          <p className="flex-1 text-[15px]">
+            {reporter ? (
+              <>
+                <b className="font-semibold">{t.yourSignal}.</b> {statusHint[s.status]}{" "}
+                {s.confirmations_count > 0 && t.confirmations(s.confirmations_count)}
+              </>
+            ) : (
+              t.confirmations(s.confirmations_count)
+            )}
+          </p>
           {!closed && !reporter && (
             <button className={`btn btn-sm ${plussed ? "btn-plain" : "btn-tinted"}`} disabled={plussed || busy} onClick={plusOne}>
               {busy ? <Loader2 size={18} className="spin" aria-hidden /> : plussed ? t.plusOneDone : t.plusOne}

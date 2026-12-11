@@ -7,7 +7,10 @@ Claude Code: take the first unchecked task, do only that, tick it, stop.
 - Section 1 loop verified locally against live Supabase (report → dup/+1 → admin accept/in work/fixed with after-photo → reporter reject/confirm → realtime).
 - NEXT_PUBLIC_SUPABASE_URL is normalized in lib/supabase/url.ts (a trailing /rest/v1 is tolerated).
 - Map tiles: OSM standard (CARTO now needs a key). Neighborhood via Nominatim reverse geocode (lib/geo.ts).
-- Waiting on human: Vercel deploy + phone test; ANTHROPIC_API_KEY (classify returns null without it); run supabase/patch-01.sql.
+- Live: https://pin-it-xi.vercel.app/ (Vercel deploys from main).
+- Neighborhoods now match OSM names (config + demo.sql regenerated) — re-run supabase/demo.sql.
+- Submission files: README.md, docs/submission/ (QR, text).
+- Waiting on human: phone test; ANTHROPIC_API_KEY (classify returns null without it); run supabase/patch-01.sql.
 - Known gap: reporter_token is readable via the public API (RLS select on signals); acceptable for demo.
 
 ## 0. Setup
@@ -35,14 +38,14 @@ Claude Code: take the first unchecked task, do only that, tick it, stop.
 - [x] /api/classify with Anthropic vision; prefill category/severity; graceful null fallback
 - [x] Outages table UI in admin + /outages page for citizens (by neighborhood)
 - [x] "Нямам ток/вода" button + auto-alert rule (≥5 in 15 min, same neighborhood)
-- [ ] Try importing planned outages from official sites; keep manual fallback
+- [ ] Try importing planned outages from official sites; keep manual fallback (skipped: manual entry in admin works)
 - [x] Stats strip: open, overdue, avg response time per department
 - [x] camera/: video → blur people/vehicles → vision check → insert camera signal
 - [x] "Камера" badge + "непотвърден" state for camera signals
 
 ## 3. Demo & submission (freeze features at 12 Dec ~12:30)
 - [x] /seed → supabase/demo.sql with ~45 realistic Dobrich signals; load it
-- [ ] /jury-test and fix top issues
+- [x] /jury-test and fix top issues
 - [ ] Logo (PinIt), QR code to live URL, 5-min pitch slides
 - [ ] Loom demo video (≤3 min) following docs/PLAN.md demo script
 - [ ] GitHub README (what, why, how to run, live link) + submission text

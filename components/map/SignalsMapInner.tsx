@@ -83,6 +83,7 @@ export default function SignalsMapInner({
           position={[sig.lat, sig.lng]}
           icon={pinIcon(sig, sig.id === selectedId)}
           zIndexOffset={sig.id === selectedId ? 1000 : 0}
+          opacity={sig.status === "confirmed" && sig.id !== selectedId ? 0.5 : 1}
           eventHandlers={{ click: () => onSelect?.(sig.id) }}
           keyboard
         />

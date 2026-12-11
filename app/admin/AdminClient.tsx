@@ -232,9 +232,8 @@ export default function AdminClient({
                         </span>
                       </span>
                       <span className="flex shrink-0 flex-col items-end gap-1">
-                        <span className="text-[17px] font-bold tabular-nums" title={t.priority}>
-                          {Number(s.priority).toFixed(1)}
-                        </span>
+                        <span className="text-[17px] font-bold leading-none tabular-nums">{Number(s.priority).toFixed(1)}</span>
+                        <span className="text-[11px] text-ink-2">{t.priority}</span>
                         {s.confirmations_count > 0 && (
                           <span className="flex items-center gap-0.5 text-[12px] text-ink-2">
                             <Users size={12} aria-hidden /> +{s.confirmations_count}
@@ -409,7 +408,7 @@ function Drawer({ s, onClose, onChanged }: { s: RankedSignal; onClose: () => voi
             </div>
           )}
 
-          {s.status === "in_progress" && (
+          {OPEN_STATUSES.includes(s.status) && (
             <div className="mt-4 rounded-2xl bg-card p-3">
               <div className="text-[15px] font-semibold">{t.afterPhoto}</div>
               <input ref={fileRef} type="file" accept="image/*" capture="environment" className="sr-only" onChange={onAfter} />

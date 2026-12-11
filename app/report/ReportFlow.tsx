@@ -21,6 +21,13 @@ type Step = 1 | 2 | 3 | "done";
 type Upload = { state: "idle" | "uploading" | "done" | "error"; url: string | null };
 type Suggestion = { category: string; severity: number; has_people_or_plates: boolean } | null;
 
+function distM(a: [number, number], b: [number, number]) {
+  const toR = (d: number) => (d * Math.PI) / 180;
+  const x = toR(b[1] - a[1]) * Math.cos(toR((a[0] + b[0]) / 2));
+  const y = toR(b[0] - a[0]);
+  return Math.sqrt(x * x + y * y) * 6371000;
+}
+
 export default function ReportFlow() {
   const router = useRouter();
   const toast = useToast();
@@ -170,7 +177,7 @@ export default function ReportFlow() {
           p_muni: MUNI,
           p_radius: 50,
         });
-        const open = ((data ?? []) as Signal[]).filter((s) => s.status !== "confirmed");
+        const open = ((data ?? []) as Signal[]).filter((s) => s.status !== "confirmed" && s.status !== "fixed");
         if (open.length) {
           setDups(open);
           setSending(false);
@@ -219,13 +226,33 @@ export default function ReportFlow() {
       return;
     }
     addPlusOne(s.id);
+    setMine(s.id, s.status);
     toast({ text: t.dupThanks, tone: "ok" });
     router.push(`/s/${s.id}`);
   }
 
+  // Each step gets a history entry, so the phone's back gesture goes to the previous step, not off the page.
+  const go = (n: 2 | 3) => {
+    history.pushState({ pinitStep: n }, "");
+    setStep(n);
+  };
+  // Re-open the location step where the user left the pin.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- only on step change
+    if (step === 2) setCenter(pos);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run only when the step changes
+  }, [step]);
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      const n = (e.state?.pinitStep as number | undefined) ?? 1;
+      setStep((cur) => (cur === "done" ? cur : (n as Step)));
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
   const back = () => {
     if (step === 1 || step === "done") router.push("/");
-    else setStep((s) => ((s as number) - 1) as Step);
+    else history.back();
   };
 
   if (step === "done" && created) {
@@ -320,7 +347,7 @@ export default function ReportFlow() {
           {suggestion?.has_people_or_plates && <p className="mt-2 text-[14px] text-ink-2">{t.aiPeopleHint}</p>}
           {photoErr && <p className="mt-3 text-[15px] text-danger">{photoErr}</p>}
           <div className="sticky bottom-0 mt-4 bg-bg pb-safe pt-2">
-            <button className="btn btn-primary w-full" disabled={!preview || processing} onClick={() => setStep(2)}>
+            <button className="btn btn-primary w-full" disabled={!preview || processing} onClick={() => go(2)}>
               {t.next}
             </button>
             {!preview && <p className="mt-2 text-center text-[13px] text-ink-2">{t.photoRequired}</p>}
@@ -345,7 +372,7 @@ export default function ReportFlow() {
             </button>
           </div>
           <div className="bg-bg px-5 pb-safe pt-3">
-            <button className="btn btn-primary w-full" onClick={() => setStep(3)}>
+            <button className="btn btn-primary w-full" onClick={() => go(3)}>
               {t.locConfirm}
             </button>
           </div>
@@ -420,11 +447,14 @@ export default function ReportFlow() {
               // eslint-disable-next-line @next/next/no-img-element
               <img onError={hideOnError} src={dups[0].photo_url} alt="" className="mt-4 aspect-[4/3] w-full rounded-2xl bg-fill object-cover" />
             )}
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-[14px] text-ink-2">
+            <p className="mt-3 text-[17px] font-semibold">
+              {getCategory(dups[0].category_id)?.name}, {t.metersAway(Math.max(1, Math.round(distM(pos, [dups[0].lat, dups[0].lng]))))}
+            </p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[14px] text-ink-2">
               <StatusPill status={dups[0].status} />
               <span>{fmtAgo(dups[0].created_at)}</span>
               <span className="flex items-center gap-1">
-                <Users size={15} aria-hidden /> {dups[0].confirmations_count + 1}
+                <Users size={15} aria-hidden /> {t.peopleSee(dups[0].confirmations_count + 1)}
               </span>
             </div>
             {dups[0].description && <p className="mt-2 text-[16px]">{dups[0].description}</p>}
