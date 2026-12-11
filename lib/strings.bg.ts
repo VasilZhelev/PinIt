@@ -266,6 +266,21 @@ export const tOut = {
   reportHint: "Съобщи. Съседите и общината ще видят.",
   done: "Готово",
   updated: "Обновява се на живо",
+  hood: "Квартал",
+  normal: "Нормално подаване",
+  outageUntil: (s: string) => `Спиране до ${s}`,
+  statusOk: "Налично",
+  statusOff: "Няма",
+  filterAll: "Всички",
+  now: "Сега",
+  tomorrow: "Утре",
+  allDay: "Цял ден",
+  schedule: "График",
+  nothingKind: "Няма спирания за този вид.",
+  change: "Смени",
+  choose: "Избери",
+  noData: "Избери квартал отгоре",
+  noDataShort: "Няма данни",
 };
 
 /** Short relative time for big numerals: "12 мин", "3 ч", "2 д". */

@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { AlertTriangle, Droplets, Loader2, Zap } from "lucide-react";
+import { AlertTriangle, Faucet, Lightbulb, Loader2 } from "lucide-react";
 import { config, MUNI } from "@/lib/config";
 import { fmtDateTime, fmtAgo, tOut } from "@/lib/strings.bg";
 import { getSupabase, supabaseConfigured } from "@/lib/supabase/client";
@@ -18,9 +18,9 @@ function localInput(d: Date) {
 
 function Icon({ type }: { type: Kind }) {
   return type === "power" ? (
-    <Zap size={18} aria-hidden style={{ color: "var(--s-in_progress)" }} />
+    <Lightbulb size={18} aria-hidden style={{ color: "var(--s-in_progress)" }} />
   ) : (
-    <Droplets size={18} aria-hidden style={{ color: "var(--accent)" }} />
+    <Faucet size={18} aria-hidden style={{ color: "var(--accent)" }} />
   );
 }
 

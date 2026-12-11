@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
-import { Building2, Map as MapIcon, Zap } from "lucide-react";
+import { Building2, Lightbulb, Map as MapIcon } from "lucide-react";
 import { tNav } from "@/lib/strings.bg";
 
 export type Tab = "map" | "outages";
@@ -11,7 +11,7 @@ export const TABS_IDS: Tab[] = ["map", "outages"];
 type NavId = Tab | "staff";
 const ITEMS: { id: NavId; label: string; Icon: typeof MapIcon; href: string }[] = [
   { id: "map", label: tNav.map, Icon: MapIcon, href: "/" },
-  { id: "outages", label: tNav.outages, Icon: Zap, href: "/#outages" },
+  { id: "outages", label: tNav.outages, Icon: Lightbulb, href: "/#outages" },
   { id: "staff", label: tNav.staff, Icon: Building2, href: "/admin" },
 ];
 const indexOf = (id: NavId) => ITEMS.findIndex((i) => i.id === id);
