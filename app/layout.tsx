@@ -9,6 +9,7 @@ import { MySignalsWatcher } from "@/components/MySignalsWatcher";
 import { Splash } from "@/components/Splash";
 import { Haptics } from "@/components/Haptics";
 import { TabBar } from "@/components/home/TabBar";
+import { CitywideOutage } from "@/components/CitywideOutage";
 import { getMe } from "@/lib/auth";
 
 // Condensed numerals for big stats (speedometer-style). Labels stay in the system font.
@@ -42,6 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
           <MySignalsWatcher />
           <Haptics />
+          {me && me.role !== "admin" && <CitywideOutage />}
           {me?.role !== "admin" && <TabBar />}
         </ToastProvider>
       </body>

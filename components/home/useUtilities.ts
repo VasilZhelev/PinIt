@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MUNI } from "@/lib/config";
 import { getSupabase, supabaseConfigured } from "@/lib/supabase/client";
-import { isActive } from "@/lib/outages";
+import { CITY_SIM, isActive } from "@/lib/outages";
 import { systemNotify } from "@/lib/notify";
 import { tAddr } from "@/lib/strings.bg";
 import { useToast } from "@/components/Toast";
@@ -84,6 +84,7 @@ export function useAddressAlerts(outages: Outage[], addresses: Address[]) {
     }
     const activeKeys = new Set<string>();
     for (const { outage: o, address: a } of alerts) {
+      if (o.source === CITY_SIM) continue; // announced once by CitywideOutage
       const key = `${o.id}:${a.id}`;
       activeKeys.add(key);
       if (seen[key]) continue;

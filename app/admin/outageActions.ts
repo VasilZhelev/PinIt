@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { isStaff } from "@/lib/staff";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { MUNI, config } from "@/lib/config";
+import { CITY_SIM } from "@/lib/outages";
 
 type Result = { ok: true } | { ok: false; error: string };
 
@@ -38,6 +39,37 @@ export async function createOutage(input: {
     ends_at: ends?.toISOString() ?? null,
     planned: input.planned,
     source: input.source ?? "manual",
+  });
+  if (error) return { ok: false, error: "db" };
+  revalidatePath("/outages");
+  return { ok: true };
+}
+
+/** Jury demo: water off in every neighborhood for a few minutes. Repeated taps keep the running one. */
+const CITY_SIM_MINUTES = 10;
+
+export async function stopWaterEverywhere(): Promise<Result> {
+  const g = await guard();
+  if (g) return { ok: false, error: g };
+  const sb = supabaseAdmin();
+  const now = new Date();
+  const { data: running } = await sb
+    .from("outages")
+    .select("id")
+    .eq("municipality_id", MUNI)
+    .eq("source", CITY_SIM)
+    .gt("ends_at", now.toISOString())
+    .limit(1);
+  if (running?.length) return { ok: true };
+  const { error } = await sb.from("outages").insert({
+    municipality_id: MUNI,
+    type: "water",
+    neighborhoods: config.neighborhoods,
+    description: "Демонстрация: авария на водопровод",
+    starts_at: now.toISOString(),
+    ends_at: new Date(now.getTime() + CITY_SIM_MINUTES * 60000).toISOString(),
+    planned: false,
+    source: CITY_SIM,
   });
   if (error) return { ok: false, error: "db" };
   revalidatePath("/outages");

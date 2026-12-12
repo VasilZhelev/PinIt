@@ -10,7 +10,7 @@ import { getReporterToken } from "@/lib/reporter";
 import { getSupabase, supabaseConfigured } from "@/lib/supabase/client";
 import { useToast } from "@/components/Toast";
 import { Sheet } from "@/components/Sheet";
-import { isActive, isRelevant } from "@/lib/outages";
+import { CITY_SIM, isActive, isRelevant } from "@/lib/outages";
 import { enableNotifications, notifyPermission } from "@/lib/notify";
 import { whichNeighborhood } from "@/app/actions";
 import { addAddress, removeAddress, restoreOutage, simulateOutage } from "@/app/profile/addresses/actions";
@@ -38,6 +38,7 @@ const SOURCE_LABEL: Record<string, string> = {
   "energo-pro": "ЕРП Север",
   "vik-dobrich": "ВиК Добрич",
   manual: "Общината",
+  [CITY_SIM]: tAddr.demoLabel,
   auto: "Граждани",
   sim: tAddr.demoLabel,
 };
@@ -119,7 +120,11 @@ export function OutagesTab({
     };
   }, [hood, loadCounts]);
 
-  const relevant = useMemo(() => outages.filter((o) => isRelevant(o)), [outages]);
+  // The city-wide demo is for signed-in residents only.
+  const relevant = useMemo(
+    () => outages.filter((o) => isRelevant(o) && (signedIn || o.source !== CITY_SIM)),
+    [outages, signedIn],
+  );
   const activeAt = (a: Address, k: Kind) => alerts.find((x) => x.address.id === a.id && x.outage.type === k)?.outage;
   const simFor = (k: Kind) =>
     sel ? relevant.find((o) => o.source === "sim" && o.type === k && isActive(o) && o.neighborhoods.includes(sel.neighborhood)) : undefined;
@@ -590,7 +595,9 @@ function Row({ o, mine, first }: { o: Outage; mine: boolean; first: boolean }) {
           <span className={o.planned ? "text-ink-2" : "text-[#ff6b61]"}>{o.planned ? tOut.planned : tOut.outage}</span>
           {mine && <span className="ml-auto rounded-[5px] bg-accent/20 px-1.5 py-0.5 text-[11px] text-accent">{tOut.yourHood}</span>}
         </div>
-        {o.neighborhoods.length > 0 && <p className="mt-1 text-[15px] font-semibold leading-snug">{o.neighborhoods.join(", ")}</p>}
+        {o.neighborhoods.length > 0 && (
+          <p className="mt-1 text-[15px] font-semibold leading-snug">{src === CITY_SIM ? tAddr.cityWhole : o.neighborhoods.join(", ")}</p>
+        )}
         {o.description && <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-ink-2">{o.description}</p>}
         <p className="mt-1 flex items-center text-[12px] text-ink-3">
           {multiDay && `${fmtDate(o.starts_at)} – ${fmtDate(o.ends_at!)} · `}

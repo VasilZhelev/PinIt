@@ -2,12 +2,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, Faucet, Lightbulb, Loader2 } from "lucide-react";
 import { config, MUNI } from "@/lib/config";
-import { fmtDateTime, fmtAgo, tOut } from "@/lib/strings.bg";
+import { fmtDateTime, fmtAgo, tAddr, tOut } from "@/lib/strings.bg";
 import { getSupabase, supabaseConfigured } from "@/lib/supabase/client";
 import { useToast } from "@/components/Toast";
-import { isRelevant } from "@/lib/outages";
+import { CITY_SIM, isRelevant } from "@/lib/outages";
 import type { Outage, OutageAlert } from "@/lib/types";
-import { createOutage, deleteOutage, endOutage, loadAlerts } from "./outageActions";
+import { createOutage, deleteOutage, endOutage, loadAlerts, stopWaterEverywhere } from "./outageActions";
 
 type Kind = "power" | "water";
 
@@ -115,8 +115,31 @@ export default function OutagesPanel({ onAlerts }: { onAlerts?: (n: number) => v
     refresh();
   }
 
+  const citySim = outages?.find((o) => o.source === CITY_SIM);
+
+  async function toggleCity() {
+    setBusy("city");
+    const res = citySim ? await endOutage(citySim.id) : await stopWaterEverywhere();
+    setBusy(null);
+    if (!res.ok) toast({ text: "Не успяхме.", tone: "error" });
+    refresh();
+  }
+
   return (
     <div className="min-h-0 flex-1 overflow-y-auto p-3">
+      <section className="mb-4 rounded-2xl bg-card p-3">
+        <h2 className="text-[15px] font-semibold">{tAddr.cityTitle}</h2>
+        <p className="mt-0.5 text-[13px] text-ink-2">{tAddr.cityText}</p>
+        <button
+          className={`btn mt-3 w-full ${citySim ? "btn-primary" : "btn-danger"}`}
+          disabled={!!busy || outages === null}
+          onClick={toggleCity}
+        >
+          {busy === "city" ? <Loader2 size={18} className="spin" aria-hidden /> : <Faucet size={18} aria-hidden />}
+          {citySim ? tAddr.cityRestore : tAddr.cityStop}
+        </button>
+      </section>
+
       {alerts.length > 0 && (
         <section className="mb-4 rounded-2xl p-3" style={{ background: "color-mix(in srgb, var(--danger) 12%, var(--card))" }}>
           <h2 className="flex items-center gap-2 text-[15px] font-semibold text-danger">
@@ -154,7 +177,7 @@ export default function OutagesPanel({ onAlerts }: { onAlerts?: (n: number) => v
                 </span>
                 <div className="min-w-0 flex-1 text-[14px]">
                   <div className="font-semibold">
-                    {o.neighborhoods.join(", ")}{" "}
+                    {o.source === CITY_SIM ? tAddr.cityWhole : o.neighborhoods.join(", ")}{" "}
                     <span className="font-normal text-ink-2">({o.planned ? tOut.planned : tOut.outage})</span>
                   </div>
                   <div className="text-ink-2">

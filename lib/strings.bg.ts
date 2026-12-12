@@ -526,6 +526,16 @@ export const tAddr = {
   demoRestore: "Пусни отново",
   demoStarted: "Симулирахме спиране. Гледай известието.",
   demoLabel: "Демо",
+  close: "Затвори",
+  // city-wide demo started from the admin panel
+  cityTitle: "Демо за журито",
+  cityText: "Всеки влязъл жител вижда известието веднага, и без адрес. Спира само след 10 минути.",
+  cityStop: "Спри водата навсякъде",
+  cityRestore: "Пусни водата",
+  cityWhole: "Целият град",
+  cityOffTitle: "Няма вода в цял Добрич",
+  cityBackTitle: "Водата в Добрич е пусната отново",
+  cityDemo: "Демонстрация, не е истинска авария.",
   kindWater: "вода",
   kindPower: "ток",
 };

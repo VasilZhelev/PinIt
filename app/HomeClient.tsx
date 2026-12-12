@@ -9,6 +9,7 @@ import { NavigateTab, type NeedsInfo } from "@/components/home/NavigateTab";
 import { AccountTab } from "@/components/home/AccountTab";
 import { useAddressAlerts, useLiveOutages } from "@/components/home/useUtilities";
 import { OutageBanner } from "@/components/home/OutageBanner";
+import { CITY_SIM } from "@/lib/outages";
 import { SignalsMap } from "@/components/map";
 import { Sheet } from "@/components/Sheet";
 import { StatusTracker } from "@/components/StatusTracker";
@@ -90,7 +91,7 @@ export default function HomeClient({
 
       </div>
 
-      {tab !== "outages" && <OutageBanner alerts={alerts} />}
+      {tab !== "outages" && <OutageBanner alerts={alerts.filter((a) => a.outage.source !== CITY_SIM)} />}
       {tab === "outages" && (
         <OutagesTab
           outages={liveOutages}
