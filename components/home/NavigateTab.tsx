@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Clock, Loader2, MapPin, Search, ShieldCheck, Sparkles, X } from "lucide-react";
+import { Accessibility, Baby, Car, Check, ChevronRight, Clock, Footprints, Loader2, MapPin, Pencil, Search, ShieldCheck, Sparkles, X } from "lucide-react";
+import { CategoryIcon } from "@/components/CategoryIcon";
 import { NavigationView } from "@/components/nav";
 import { config, getCategory } from "@/lib/config";
 import { tGo } from "@/lib/strings.bg";
@@ -72,6 +73,7 @@ export function NavigateTab({ needs }: { needs: NeedsInfo }) {
   };
 
   const hasNeeds = !!needs && (needs.avoidAll || needs.avoid.length > 0);
+  const needsHref = `/profile/needs?next=${encodeURIComponent("/#navigate")}`;
   const list = results ?? (q.trim().length < 3 ? null : []);
 
   return (
@@ -84,44 +86,65 @@ export function NavigateTab({ needs }: { needs: NeedsInfo }) {
         </header>
 
         {/* Needs */}
-        <section className="mt-5 rounded-[12px] bg-card p-4">
-          <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#30d158]/15 text-[#30d158]">
-              <ShieldCheck size={21} aria-hidden />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-[17px] font-semibold leading-tight">{tGo.needsTitle}</p>
-              {hasNeeds ? (
-                <>
-                  {needs!.summary && <p className="mt-1 text-[14px] leading-snug text-ink-2">{needs!.summary}</p>}
-                  <p className="mt-2 text-[12px] font-semibold uppercase tracking-[0.05em] text-ink-3">{tGo.needsSet}</p>
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    {needs!.avoidAll ? (
-                      <span className="rounded-[6px] bg-fill px-2 py-1 text-[13px] font-medium">{tGo.needsAll}</span>
-                    ) : (
-                      needs!.avoid.map((id) => (
-                        <span key={id} className="rounded-[6px] bg-fill px-2 py-1 text-[13px] font-medium">
-                          {getCategory(id)?.name ?? id}
-                        </span>
-                      ))
-                    )}
-                  </div>
-                </>
+        {hasNeeds ? (
+          <section className="mt-5 overflow-hidden rounded-[14px] bg-card">
+            <div className="flex items-center gap-3 px-4 pt-4">
+              <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#30d158] text-black">
+                <Accessibility size={22} strokeWidth={2.2} aria-hidden />
+                <span className="absolute -bottom-0.5 -right-0.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-card">
+                  <Check size={12} strokeWidth={3.2} className="text-[#30d158]" aria-hidden />
+                </span>
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.05em] text-[#30d158]">{tGo.needsOn}</p>
+                <p className="text-[17px] font-semibold leading-tight">{tGo.needsTitle}</p>
+              </div>
+              <Link
+                href={needsHref}
+                aria-label={tGo.edit}
+                className="flex h-9 shrink-0 items-center gap-1 rounded-full bg-fill px-3 text-[14px] font-semibold text-ink"
+              >
+                <Pencil size={14} aria-hidden /> {tGo.edit}
+              </Link>
+            </div>
+            {needs!.summary && <p className="px-4 pt-3 text-[15px] leading-snug text-ink-2">{needs!.summary}</p>}
+            <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto border-t border-hair px-4 py-3">
+              {needs!.avoidAll ? (
+                <span className="flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-fill px-3 text-[13px] font-medium">
+                  <ShieldCheck size={14} className="text-[#30d158]" aria-hidden /> {tGo.needsAll}
+                </span>
               ) : (
-                <p className="mt-1 text-[14px] leading-snug text-ink-2">{tGo.needsNone}</p>
+                needs!.avoid.map((id) => {
+                  const c = getCategory(id);
+                  return (
+                    <span key={id} className="flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-fill pl-2 pr-3 text-[13px] font-medium">
+                      <CategoryIcon name={c?.icon} size={14} className="text-ink-2" />
+                      {c?.name ?? id}
+                    </span>
+                  );
+                })
               )}
             </div>
-          </div>
-          <Link
-            href={`/profile/needs?next=${encodeURIComponent("/#navigate")}`}
-            className={`mt-3 flex h-11 items-center justify-center gap-1.5 rounded-[10px] text-[15px] font-semibold ${
-              hasNeeds ? "bg-fill text-ink" : "bg-accent text-white"
-            }`}
-          >
-            {!hasNeeds && <Sparkles size={17} aria-hidden />}
-            {hasNeeds ? tGo.edit : tGo.describe}
-          </Link>
-        </section>
+          </section>
+        ) : (
+          <section className="mt-5 rounded-[14px] bg-card p-4">
+            <div className="flex items-center gap-1.5" aria-hidden>
+              {[Accessibility, Baby, Footprints, Car].map((Icon, i) => (
+                <span key={i} className="flex h-10 w-10 items-center justify-center rounded-full bg-fill text-ink-2">
+                  <Icon size={19} />
+                </span>
+              ))}
+            </div>
+            <p className="mt-4 text-[20px] font-bold leading-tight tracking-[-0.01em]">{tGo.needsPitch}</p>
+            <p className="mt-1.5 text-[14px] leading-snug text-ink-2">{tGo.needsNone}</p>
+            <Link
+              href={needsHref}
+              className="mt-4 flex h-12 items-center justify-center gap-2 rounded-[12px] bg-accent text-[16px] font-semibold text-white"
+            >
+              <Sparkles size={18} aria-hidden /> {tGo.describe}
+            </Link>
+          </section>
+        )}
 
         {/* Trip toggle */}
         <button
