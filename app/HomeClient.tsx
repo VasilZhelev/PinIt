@@ -2,12 +2,12 @@
 import { hideOnError } from "@/lib/img";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Inbox, LogOut, MapPin, Navigation, ShieldCheck, User, Users } from "lucide-react";
+import { ChevronRight, Inbox, MapPin, Navigation, Users } from "lucide-react";
 import { NavigationView } from "@/components/nav";
-import { signOut } from "@/app/login/actions";
 import { tabFromHash, type Tab } from "@/components/home/TabBar";
 import { OutagesTab } from "@/components/home/OutagesTab";
 import { NavigateTab, type NeedsInfo } from "@/components/home/NavigateTab";
+import { AccountTab } from "@/components/home/AccountTab";
 import { SignalsMap } from "@/components/map";
 import { Sheet } from "@/components/Sheet";
 import { StatusPill } from "@/components/StatusPill";
@@ -16,7 +16,7 @@ import { CategoryIcon } from "@/components/CategoryIcon";
 import { useLiveSignals } from "@/components/useLiveSignals";
 import { getCategory } from "@/lib/config";
 import { getMine } from "@/lib/reporter";
-import { fmtAgo, t, tAuth, tGo, tNav2, tNeeds } from "@/lib/strings.bg";
+import { fmtAgo, t, tNav2 } from "@/lib/strings.bg";
 import type { Outage, RankedSignal, WeatherWarning } from "@/lib/types";
 
 export default function HomeClient({
@@ -37,7 +37,6 @@ export default function HomeClient({
   const { signals } = useLiveSignals(initial, "home-signals");
   const [selected, setSelected] = useState<string | null>(null);
   const [mineOpen, setMineOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
   const [navTo, setNavTo] = useState<RankedSignal | null>(null);
   const [mineIds, setMineIds] = useState<string[]>([]);
   const [tab, setTabState] = useState<Tab>("map");
@@ -73,7 +72,7 @@ export default function HomeClient({
           selectedId={selected}
           onSelect={setSelected}
           pitch={45}
-          toggleClassName="right-5 top-[calc(max(12px,env(safe-area-inset-top))+131px)] !z-[1001]"
+          toggleClassName="right-5 top-[calc(max(12px,env(safe-area-inset-top))+78px)] !z-[1001]"
         />
         <div className="map-fade-top pointer-events-none absolute inset-x-0 top-0 z-[900] h-[140px]" />
 
@@ -82,17 +81,6 @@ export default function HomeClient({
 
           {/* Right rail */}
           <div className="glass-night pointer-events-auto mt-3 flex flex-col items-center rounded-full p-1">
-            <button
-              onClick={() => setProfileOpen(true)}
-              aria-label={tAuth.profile}
-              title={tAuth.profile}
-              className="flex h-12 w-12 items-center justify-center rounded-full text-white"
-            >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-[15px] font-bold uppercase">
-                {(me?.email ?? "?").slice(0, 1)}
-              </span>
-            </button>
-            <span className="my-0.5 h-px w-7 bg-white/15" />
             <button
               onClick={() => setMineOpen(true)}
               aria-label={t.mySignals}
@@ -137,6 +125,7 @@ export default function HomeClient({
 
       {tab === "outages" && <OutagesTab initial={outages} warnings={warnings} />}
       {tab === "navigate" && <NavigateTab needs={needs} staff={me?.role === "admin"} />}
+      {tab === "account" && <AccountTab me={me} needs={needs} mine={mine} />}
 
 
       {/* Selected signal preview */}
@@ -152,51 +141,6 @@ export default function HomeClient({
           onClose={() => setNavTo(null)}
         />
       )}
-
-      {/* Profile */}
-      <Sheet aboveTabBar open={profileOpen} onClose={() => setProfileOpen(false)} label={tAuth.profile}>
-        <div className="px-5 pb-5 pt-2">
-          <h2 className="text-[22px] font-bold">{tAuth.profile}</h2>
-          <div className="mt-4 flex items-center gap-3 rounded-[12px] bg-card-2 p-3.5">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-[20px] font-bold uppercase text-white">
-              {(me?.email ?? "?").slice(0, 1)}
-            </span>
-            <span className="min-w-0">
-              <span className="block truncate text-[16px] font-semibold">{me?.email}</span>
-              <span
-                className={`mt-1 inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-[12px] font-semibold ${
-                  me?.role === "admin" ? "bg-accent/20 text-accent" : "bg-fill text-ink-2"
-                }`}
-              >
-                {me?.role === "admin" ? <ShieldCheck size={13} aria-hidden /> : <User size={13} aria-hidden />}
-                {tAuth.role[me?.role ?? "citizen"]}
-              </span>
-            </span>
-          </div>
-          {me?.role !== "admin" && (
-          <Link
-            href="/profile/needs?next=%2F"
-            className="mt-3 flex min-h-[56px] items-center gap-3 rounded-[12px] bg-card-2 px-3.5 py-2.5"
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] bg-[#30d158]/15 text-[#30d158]">
-              <ShieldCheck size={19} aria-hidden />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[16px] font-semibold">{tNeeds.profileRow}</span>
-              <span className="block truncate text-[13px] text-ink-2">
-                {needs && (needs.avoidAll || needs.avoid.length) ? needs.summary || tGo.needsSet : tNeeds.notSet}
-              </span>
-            </span>
-            <ChevronRight size={18} className="shrink-0 text-ink-3" aria-hidden />
-          </Link>
-          )}
-          <form action={signOut} className="mt-4">
-            <button className="flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-[#ff453a]/15 text-[16px] font-semibold text-[#ff6b61]">
-              <LogOut size={18} aria-hidden /> {tAuth.signOut}
-            </button>
-          </form>
-        </div>
-      </Sheet>
 
       {/* My signals */}
       <Sheet aboveTabBar open={mineOpen} onClose={() => setMineOpen(false)} label={t.mySignals}>

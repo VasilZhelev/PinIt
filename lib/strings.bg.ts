@@ -311,6 +311,7 @@ export const tNav = {
   feed: "Сигнали",
   outages: "Ток и вода",
   navigate: "Навигация",
+  account: "Акаунт",
   staff: "Служители",
   tabs: "Раздели",
 };
@@ -466,4 +467,16 @@ export const tGo = {
   of: (i: number, n: number) => `${i} от ${n}`,
   prev: "Предишно",
   next: "Следващо",
+};
+
+export const tAcc = {
+  title: "Акаунт",
+  stats: { all: "Подадени", open: "Отворени", done: "Решени" },
+  mySignals: "Моите сигнали",
+  showAll: (n: number) => `Виж всички (${n})`,
+  showLess: "Покажи по-малко",
+  empty: "Още нямаш подадени сигнали.",
+  settings: "Настройки",
+  privacy: "Поверителност",
+  deviceNote: "Сигналите, подадени от това устройство.",
 };

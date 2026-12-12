@@ -2,11 +2,11 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
-import { Building2, Lightbulb, Map as MapIcon, Navigation } from "lucide-react";
+import { Building2, CircleUser, Lightbulb, Map as MapIcon, Navigation } from "lucide-react";
 import { tNav } from "@/lib/strings.bg";
 
-export type Tab = "map" | "outages" | "navigate";
-export const TABS_IDS: Tab[] = ["map", "outages", "navigate"];
+export type Tab = "map" | "outages" | "navigate" | "account";
+export const TABS_IDS: Tab[] = ["map", "outages", "navigate", "account"];
 
 type NavId = Tab | "staff";
 const ITEMS: { id: NavId; label: string; Icon: typeof MapIcon; href: string }[] = [
@@ -14,6 +14,7 @@ const ITEMS: { id: NavId; label: string; Icon: typeof MapIcon; href: string }[] 
   { id: "outages", label: tNav.outages, Icon: Lightbulb, href: "/#outages" },
   { id: "navigate", label: tNav.navigate, Icon: Navigation, href: "/#navigate" },
   { id: "staff", label: tNav.staff, Icon: Building2, href: "/admin" },
+  { id: "account", label: tNav.account, Icon: CircleUser, href: "/#account" },
 ];
 const indexOf = (id: NavId) => ITEMS.findIndex((i) => i.id === id);
 
@@ -114,12 +115,14 @@ export function TabBar({ admin = false }: { admin?: boolean }) {
                   go(id);
                 }}
                 aria-current={on ? "page" : undefined}
-                className={`relative z-[1] flex h-[58px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[22px] text-[12px] font-medium transition-colors duration-300 ${
+                className={`relative z-[1] flex h-[58px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[22px] font-medium transition-colors duration-300 ${
+                  items.length > 4 ? "text-[11px]" : "text-[12px]"
+                } ${
                   on ? "tab-pop text-accent" : "text-white/75 hover:text-white"
                 }`}
               >
                 <Icon size={22} strokeWidth={on ? 2.4 : 1.8} aria-hidden />
-                {label}
+                <span className="max-w-full truncate px-0.5">{label}</span>
               </a>
             );
           })}
