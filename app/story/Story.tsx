@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { ArrowLeft, Bell, Building2, Check, ChevronDown, Clock, MapPin, Sparkles, Users } from "lucide-react";
+import { ArrowRight, Bell, Building2, Check, ChevronDown, Clock, MapPin, Sparkles, Users } from "lucide-react";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { tStory as s } from "@/lib/strings.bg";
 
@@ -28,12 +28,8 @@ const W = (a: number, b: number, f = 0.04) => `calc(${E(a, a + f)} - ${E(b - f, 
 
 const css = (o: Record<string, string | number>) => o as CSSProperties;
 
-// Scene start times for the clock (one per scene + the end).
-const TIMES = [7 * 60 + 40, 8 * 60 + 15, 8 * 60 + 17, 10 * 60 + 30, 18 * 60 + 10, 18 * 60 + 12, 18 * 60 + 12];
-
 export function Story() {
   const root = useRef<HTMLDivElement>(null);
-  const clock = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const el = root.current;
@@ -42,18 +38,15 @@ export function Story() {
     const cur = scenes.map(() => -1);
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0;
-    let lastClock = "";
 
     const tick = () => {
       raf = 0;
       const vh = innerHeight;
       let moving = false;
-      let active = 0;
       scenes.forEach((sc, i) => {
         const r = sc.getBoundingClientRect();
         const span = r.height - vh;
         const target = Math.min(1, Math.max(0, span > 0 ? -r.top / span : 0));
-        if (r.top <= vh * 0.5) active = i;
         let next = reduce || cur[i] < 0 ? target : cur[i] + (target - cur[i]) * 0.16;
         if (Math.abs(target - next) < 0.0008) next = target;
         else moving = true;
@@ -65,10 +58,6 @@ export function Story() {
       const doc = document.documentElement;
       const g = Math.min(1, Math.max(0, scrollY / Math.max(1, doc.scrollHeight - vh)));
       el.style.setProperty("--g", g.toFixed(4));
-      const pa = Math.max(0, cur[active]);
-      const mins = Math.round(TIMES[active] + (TIMES[active + 1] - TIMES[active]) * pa);
-      const txt = `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`;
-      if (txt !== lastClock && clock.current) clock.current.textContent = lastClock = txt;
       if (moving) raf = requestAnimationFrame(tick);
     };
     const kick = () => {
@@ -88,16 +77,18 @@ export function Story() {
     <div ref={root} className="story" style={css({ "--g": 0 })}>
       {/* progress + header */}
       <div className="story-progress" aria-hidden />
-      <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-4 pt-[max(12px,env(safe-area-inset-top))]">
-        <Link href="/" aria-label={s.back} className="story-glass flex h-11 w-11 items-center justify-center rounded-full">
-          <ArrowLeft size={20} aria-hidden />
-        </Link>
-        <span className="story-glass flex h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold">
-          <Clock size={16} aria-hidden className="opacity-70" />
-          <span ref={clock} className="font-[family-name:var(--font-num)] text-[18px] tabular-nums tracking-wide">
-            07:40
-          </span>
+      <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between gap-3 px-4 pt-[max(12px,env(safe-area-inset-top))] md:px-8">
+        <span className="flex items-center gap-2 text-[17px] font-bold tracking-tight">
+          {/* eslint-disable-next-line @next/next/no-img-element -- tiny static icon */}
+          <img src="/icons/icon-180.png" alt="" width={32} height={32} className="h-8 w-8 rounded-[8px]" />
+          PinIt
         </span>
+        <Link
+          href="/login"
+          className="flex h-11 items-center gap-1.5 rounded-[12px] bg-[var(--accent)] px-4 text-[15px] font-semibold text-white shadow-[0_8px_24px_-6px_rgba(10,132,255,.6)]"
+        >
+          {s.use} <ArrowRight size={17} aria-hidden />
+        </Link>
       </header>
 
       <Hero />
@@ -118,13 +109,9 @@ function Scene({ vh, children, label }: { vh: number; children: ReactNode; label
   );
 }
 
-function TimeChip({ children, style }: { children: ReactNode; style?: CSSProperties }) {
-  return (
-    <div className="story-chip inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[13px] font-semibold" style={style}>
-      <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden />
-      {children}
-    </div>
-  );
+/** Time of day above each scene title: plain text, no chip. */
+function TimeChip({ children }: { children: ReactNode }) {
+  return <div className="text-[15px] font-semibold tracking-wide text-white/60 md:text-[17px]">{children}</div>;
 }
 
 // ---------- 1. Hero: dawn over the city, then fly into the street ----------
@@ -157,7 +144,8 @@ function Hero() {
         >
           <TimeChip>{s.heroKicker}</TimeChip>
           <h1 className="story-h1 mt-5">{s.heroTitle}</h1>
-          <p className="mx-auto mt-4 max-w-[30ch] text-[17px] text-white/75 md:text-[20px]">{s.heroText}</p>
+          <p className="mx-auto mt-4 max-w-[30ch] text-[17px] font-semibold text-white md:text-[21px]">{s.heroWhy}</p>
+          <p className="mx-auto mt-2 max-w-[30ch] text-[15px] text-white/65 md:text-[17px]">{s.heroText}</p>
         </div>
       </div>
       <div
@@ -317,16 +305,12 @@ function Report() {
           <TimeChip>{s.repTime}</TimeChip>
           <h2 className="story-h2 mt-3 md:mt-5">{s.repTitle}</h2>
           {/* mobile: compact step chips */}
-          <div className="mt-4 flex justify-center gap-2 md:hidden">
+          <div className="mt-4 flex justify-center gap-3 md:hidden">
             {s.steps.map((st, i) => (
               <span
                 key={st.title}
-                className="rounded-full px-3 py-1.5 text-[14px] font-semibold"
-                style={{
-                  background: "rgba(255,255,255,.08)",
-                  boxShadow: `inset 0 0 0 1.5px rgba(10,132,255, ${W(SCREENS[i][0] + 0.02, SCREENS[i][1] + 0.02, 0.03)})`,
-                  opacity: `calc(0.45 + 0.55 * ${W(SCREENS[i][0] + 0.02, SCREENS[i][1] + 0.02, 0.03)})`,
-                }}
+                className="px-1 text-[16px] font-semibold"
+                style={{ opacity: `calc(0.35 + 0.65 * ${W(SCREENS[i][0] + 0.02, SCREENS[i][1] + 0.02, 0.03)})` }}
               >
                 {i + 1}. {st.title}
               </span>
@@ -733,11 +717,11 @@ function End() {
         <h2 className="story-h1 mt-5 max-w-[14ch]">{s.endTitle}</h2>
         <p className="mt-4 max-w-[34ch] text-[17px] text-white/85 md:text-[20px]">{s.endText}</p>
         <div className="mt-8 flex w-full max-w-[420px] flex-col gap-3 sm:flex-row">
-          <Link href="/report" className="flex h-[54px] w-full items-center sm:flex-1 justify-center rounded-[14px] bg-white text-[17px] font-semibold text-[#0a84ff] shadow-lg">
-            {s.ctaReport}
+          <Link href="/login" className="flex h-[54px] w-full items-center justify-center gap-2 rounded-[14px] bg-white text-[17px] font-semibold text-[#0a84ff] shadow-lg sm:flex-1">
+            {s.use} <ArrowRight size={18} aria-hidden />
           </Link>
-          <Link href="/" className="flex h-[54px] w-full items-center sm:flex-1 justify-center rounded-[14px] bg-white/18 text-[17px] font-semibold text-white">
-            {s.ctaMap}
+          <Link href="/report" className="flex h-[54px] w-full items-center justify-center rounded-[14px] bg-white/18 text-[17px] font-semibold text-white sm:flex-1">
+            {s.ctaReport}
           </Link>
         </div>
       </div>

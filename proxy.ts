@@ -27,7 +27,8 @@ export async function proxy(req: NextRequest) {
 
   if (!data.user && !isPublic) {
     const to = req.nextUrl.clone();
-    to.pathname = "/login";
+    // The product story is the front door for visitors who are not signed in.
+    to.pathname = path === "/" ? "/story" : "/login";
     to.search = path !== "/" ? `?next=${encodeURIComponent(path + req.nextUrl.search)}` : "";
     return NextResponse.redirect(to);
   }
