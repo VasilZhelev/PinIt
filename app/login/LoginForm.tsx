@@ -1,8 +1,9 @@
 "use client";
 import { useActionState, useState } from "react";
-import { Eye, EyeOff, KeyRound, Loader2, Lock, Mail, ShieldCheck, User } from "lucide-react";
+import Link from "next/link";
+import { Eye, EyeOff, KeyRound, Loader2, Lock, Mail, PlayCircle, ShieldCheck, User } from "lucide-react";
 import { getSupabase } from "@/lib/supabase/client";
-import { tAuth } from "@/lib/strings.bg";
+import { tAuth, tStory } from "@/lib/strings.bg";
 import { authAction, type AuthState } from "./actions";
 
 type Mode = "in" | "up";
@@ -181,6 +182,9 @@ export default function LoginForm({ next, initialError }: { next: string; initia
             </button>
           </>
         )}
+        <Link href="/story" className="mt-6 flex min-h-[44px] items-center justify-center gap-2 text-[15px] font-semibold text-accent">
+          <PlayCircle size={18} aria-hidden /> {tStory.howRow}
+        </Link>
       </div>
     </main>
   );

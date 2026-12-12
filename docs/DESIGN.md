@@ -39,3 +39,8 @@ Left-aligned text everywhere; centered only on the success screen.
 
 ## Motion
 Sheets slide up 220ms ease-out; toasts drop 180ms. One orchestrated moment: the success screen pin drops in once. Reduced motion → no transforms.
+
+## /story — scroll explainer ("Един ден в Добрич")
+References (Awwwards, Dec 2026): **Continuance** (SOTD + Developer award — storytelling through a 3D scene you move through), **Zeitler Design** (sideways-scroll section, square that turns to fill the screen, color-shifting scenes), **Pre-Stealth** (a page built as a scrolling walk).
+Taken: six pinned 100svh scenes, one per moment of Maria's day, with a live clock; dawn fly-through over the skyline → problem cards flying in from depth → phone with swapping screens and pop-out cards → horizontal status flow → before/after wipe + confirm → blue square turns and fills the screen with the promise + CTA.
+Tech: one rAF loop writes eased progress to `--p` per scene; all motion is CSS `calc()` on it (no animation library, no re-renders).

@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 
 // Everyone needs an account to use the app. Refreshes the Supabase session cookie on every request
 // and sends signed-out visitors to /login. Role checks (admin) happen on the server pages/actions.
-const PUBLIC = ["/login", "/auth", "/privacy"];
+const PUBLIC = ["/login", "/auth", "/privacy", "/story"];
 
 export async function proxy(req: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/, "");

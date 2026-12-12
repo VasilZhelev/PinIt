@@ -47,6 +47,7 @@ Claude Code: take the first unchecked task, do only that, tick it, stop.
 ## 3. Demo & submission (freeze features at 12 Dec ~12:30)
 - [x] /seed → supabase/demo.sql with ~45 realistic Dobrich signals; load it
 - [x] /jury-test and fix top issues
+- [x] /story scroll explainer (public, linked from login + Account)
 - [ ] Logo (PinIt), QR code to live URL, 5-min pitch slides
 - [ ] Loom demo video (≤3 min) following docs/PLAN.md demo script
 - [ ] GitHub README (what, why, how to run, live link) + submission text

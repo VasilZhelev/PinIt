@@ -474,3 +474,86 @@ html[data-tab-dir="left"]::view-transition-new(root) { animation-name: vt-in-lef
   clip-path: path("M0 37 C 6 37 10 34 11 28.5 A 37 37 0 0 1 83 28.5 C 84 34 88 37 94 37 Z");
   pointer-events: none;
 }
+
+/* ---------- /story: scroll story ---------- */
+.story {
+  background: #05060a;
+  color: #fff;
+  overflow-x: clip;
+}
+.story-stage { perspective: 1100px; }
+.story-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  height: 3px;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(var(--g));
+}
+.story-glass {
+  color: #fff;
+  background: rgba(20, 20, 28, 0.55);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+.story-chip {
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.story-h1 {
+  font-size: clamp(44px, 11vw, 112px);
+  line-height: 0.98;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.story-h2 {
+  font-size: clamp(32px, 8vw, 68px);
+  line-height: 1.02;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.story-prob, .story-pop { will-change: transform, opacity; }
+.story-prob { width: min(230px, 58vw); }
+@media (min-width: 768px) { .story-prob { width: 270px; } }
+.story-phone {
+  height: min(54svh, 620px);
+  aspect-ratio: 9 / 19;
+  padding: 9px;
+  border-radius: 44px;
+  background: linear-gradient(145deg, #3a3a40, #121216 40%, #2a2a30);
+  box-shadow: 0 50px 100px -20px rgba(0, 0, 0, 0.9), inset 0 0 0 1.5px rgba(255, 255, 255, 0.15);
+}
+@media (min-width: 768px) { .story-phone { height: min(76svh, 680px); } }
+.story-phone-screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 36px;
+  background: #000;
+}
+.story-phone-screen::before {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  top: 8px;
+  left: 50%;
+  width: 30%;
+  height: 22px;
+  border-radius: 20px;
+  background: #000;
+  transform: translateX(-50%);
+}
+.story-cue svg { animation: story-bob 1.6s ease-in-out infinite; }
+@keyframes story-bob { 50% { transform: translateY(5px); } }
+@media (prefers-reduced-motion: reduce) {
+  .story-cue svg { animation: none; }
+}
+.story-pop { --tx: var(--px); }
+@media (min-width: 768px) { .story-pop { --tx: var(--pxd); } }

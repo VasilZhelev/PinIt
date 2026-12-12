@@ -1,12 +1,12 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Home, Lock, LogOut, ShieldCheck, User } from "lucide-react";
+import { ChevronRight, Home, Lock, LogOut, PlayCircle, ShieldCheck, User } from "lucide-react";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { StatusPill } from "@/components/StatusPill";
 import { hideOnError } from "@/lib/img";
 import { getCategory } from "@/lib/config";
-import { fmtAgo, t, tAcc, tAddr, tAuth, tGo, tNeeds } from "@/lib/strings.bg";
+import { fmtAgo, t, tAcc, tAddr, tAuth, tGo, tNeeds, tStory } from "@/lib/strings.bg";
 import { signOut } from "@/app/login/actions";
 import type { Address, RankedSignal } from "@/lib/types";
 import type { NeedsInfo } from "./NavigateTab";
@@ -143,6 +143,15 @@ export function AccountTab({ me, needs, mine, addresses }: { me: Me; needs: Need
                 <Lock size={16} aria-hidden />
               </span>
               <span className="flex-1 text-[15px] font-semibold">{tAcc.privacy}</span>
+              <ChevronRight size={17} className="shrink-0 text-ink-3" aria-hidden />
+            </Link>
+          </li>
+          <li className="border-t border-hair">
+            <Link href="/story" className="flex min-h-[52px] items-center gap-3 px-3.5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-accent/15 text-accent">
+                <PlayCircle size={16} aria-hidden />
+              </span>
+              <span className="flex-1 text-[15px] font-semibold">{tStory.howRow}</span>
               <ChevronRight size={17} className="shrink-0 text-ink-3" aria-hidden />
             </Link>
           </li>
