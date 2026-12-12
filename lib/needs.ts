@@ -131,3 +131,14 @@ export async function analyzeNeeds(text: string): Promise<NeedsAnalysis> {
     return keywordFallback(clean);
   }
 }
+
+/** Should this user see the (skippable) mobility-needs step? Citizens only, once; never staff. */
+export async function needsStepDue(userId: string): Promise<boolean> {
+  try {
+    const { data, error } = await supabaseAdmin().from("profiles").select("role,needs_prompted").eq("id", userId).maybeSingle();
+    if (error || !data) return false;
+    return data.role !== "admin" && !data.needs_prompted;
+  } catch {
+    return false;
+  }
+}

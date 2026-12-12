@@ -136,7 +136,7 @@ export default function HomeClient({
       </div>
 
       {tab === "outages" && <OutagesTab initial={outages} warnings={warnings} />}
-      {tab === "navigate" && <NavigateTab needs={needs} />}
+      {tab === "navigate" && <NavigateTab needs={needs} staff={me?.role === "admin"} />}
 
 
       {/* Selected signal preview */}
@@ -173,6 +173,7 @@ export default function HomeClient({
               </span>
             </span>
           </div>
+          {me?.role !== "admin" && (
           <Link
             href="/profile/needs?next=%2F"
             className="mt-3 flex min-h-[56px] items-center gap-3 rounded-[12px] bg-card-2 px-3.5 py-2.5"
@@ -188,6 +189,7 @@ export default function HomeClient({
             </span>
             <ChevronRight size={18} className="shrink-0 text-ink-3" aria-hidden />
           </Link>
+          )}
           <form action={signOut} className="mt-4">
             <button className="flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-[#ff453a]/15 text-[16px] font-semibold text-[#ff6b61]">
               <LogOut size={18} aria-hidden /> {tAuth.signOut}

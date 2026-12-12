@@ -3,7 +3,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/ssr";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { loadNeeds } from "@/lib/needs";
+import { needsStepDue } from "@/lib/needs";
 
 const needsStep = (next: string) => `/profile/needs?first=1&next=${encodeURIComponent(next)}`;
 
@@ -37,8 +37,7 @@ export async function signIn(_: AuthState, fd: FormData): Promise<AuthState> {
   const sb = await supabaseServer();
   const { data, error } = await sb.auth.signInWithPassword({ email, password });
   if (error) return { error: "wrong" };
-  const needs = data.user ? await loadNeeds(data.user.id) : null;
-  redirect(needs && !needs.prompted ? needsStep(next) : next);
+  redirect(data.user && (await needsStepDue(data.user.id)) ? needsStep(next) : next);
 }
 
 export async function signUp(_: AuthState, fd: FormData): Promise<AuthState> {
@@ -68,8 +67,8 @@ export async function signUp(_: AuthState, fd: FormData): Promise<AuthState> {
   const sb = await supabaseServer();
   const { error: se } = await sb.auth.signInWithPassword({ email, password });
   if (se) return { error: "server" };
-  // New account: offer the (skippable) mobility-needs step before the app.
-  redirect(needsStep(next));
+  // New citizen account: offer the (skippable) mobility-needs step before the app. Staff go straight in.
+  redirect(asAdmin ? next : needsStep(next));
 }
 
 /** Single entry for the form: mode=in → sign in, mode=up → register. */

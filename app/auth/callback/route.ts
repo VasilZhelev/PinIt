@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseServer } from "@/lib/supabase/ssr";
-import { loadNeeds } from "@/lib/needs";
+import { needsStepDue } from "@/lib/needs";
 
 /** OAuth (Google) returns here with ?code=…; exchange it for a session cookie and go into the app. */
 export async function GET(req: NextRequest) {
@@ -11,9 +11,9 @@ export async function GET(req: NextRequest) {
     const sb = await supabaseServer();
     const { data, error } = await sb.auth.exchangeCodeForSession(code);
     if (!error) {
-      // First time (or never answered): the skippable mobility-needs step.
-      const needs = data.user ? await loadNeeds(data.user.id) : null;
-      const to = needs && !needs.prompted ? `/profile/needs?first=1&next=${encodeURIComponent(safeNext)}` : safeNext;
+      // First time (or never answered), citizens only: the skippable mobility-needs step.
+      const due = data.user ? await needsStepDue(data.user.id) : false;
+      const to = due ? `/profile/needs?first=1&next=${encodeURIComponent(safeNext)}` : safeNext;
       return NextResponse.redirect(new URL(to, req.url));
     }
   }

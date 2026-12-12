@@ -21,7 +21,7 @@ const readRecent = (): Place[] => {
 };
 
 /** "Навигация" tab: search a place in the region and get a route that avoids the obstacles this person cares about. */
-export function NavigateTab({ needs }: { needs: NeedsInfo }) {
+export function NavigateTab({ needs, staff = false }: { needs: NeedsInfo; staff?: boolean }) {
   const [q, setQ] = useState("");
   const [results, setResults] = useState<Place[] | null>(null);
   const [loading, setLoading] = useState(false);
@@ -85,8 +85,8 @@ export function NavigateTab({ needs }: { needs: NeedsInfo }) {
           <p className="mt-1 text-[15px] leading-snug text-ink-2">{tGo.subtitle}</p>
         </header>
 
-        {/* Needs */}
-        {hasNeeds ? (
+        {/* Needs (citizens only; staff profiles have no mobility-needs page) */}
+        {staff ? null : hasNeeds ? (
           <section className="mt-5 overflow-hidden rounded-[14px] bg-card">
             <div className="flex items-center gap-3 px-4 pt-4">
               <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#30d158] text-black">
