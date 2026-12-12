@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
+import Link from "next/link";
 import { Building2, CircleUser, Lightbulb, Map as MapIcon, Navigation } from "lucide-react";
 import { tNav } from "@/lib/strings.bg";
 
@@ -63,11 +64,28 @@ export function TabBar({ admin = false }: { admin?: boolean }) {
 
   const onHome = path === "/";
   const onStaff = path.startsWith("/admin");
-  if (!onHome && !onStaff) return null;
   const active: NavId = pending ?? (onStaff ? "staff" : hashTab);
   // Citizens never see the staff tab; only admins do.
   const items = admin ? ITEMS : ITEMS.filter((i) => i.id !== "staff");
-  const idx = Math.max(0, items.findIndex((i) => i.id === active));
+  // Tabs sit in two halves around the raised "report" button in the middle.
+  const half = Math.ceil(items.length / 2);
+
+  // The highlight pill follows the active tab's real position (halves can differ in width).
+  const rowRef = useRef<HTMLDivElement>(null);
+  const tabEls = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = tabEls.current[active];
+      if (el) setPill({ x: el.offsetLeft, w: el.offsetWidth });
+    };
+    measure();
+    const ro = rowRef.current ? new ResizeObserver(measure) : null;
+    if (rowRef.current) ro?.observe(rowRef.current);
+    return () => ro?.disconnect();
+  }, [active, items.length, onHome, onStaff]);
+
+  if (!onHome && !onStaff) return null;
 
   const go = (id: NavId) => {
     if (id === active) return;
@@ -95,35 +113,53 @@ export function TabBar({ admin = false }: { admin?: boolean }) {
 
   return (
     <nav aria-label={tNav.tabs} className="pointer-events-none fixed inset-x-0 bottom-0 z-[1100] px-3 pb-safe">
-      <div className="tab-bar glass-night pointer-events-auto mx-auto mb-2 max-w-md rounded-[30px] p-1.5">
-        <div className="relative flex">
+      <div className="tab-bar glass-night pointer-events-auto relative mx-auto mb-2 max-w-md rounded-[30px] p-1.5">
+        {/* Glass dome joins the button to the bar: same material, rising out of the bar's top edge */}
+        <span aria-hidden className="tab-dome" />
+        <Link
+          href="/report"
+          aria-label={tNav.report}
+          title={tNav.report}
+          className="report-fab absolute -top-[31px] left-1/2 z-[2] flex h-[62px] w-[62px] -translate-x-1/2 items-center justify-center rounded-full bg-accent text-white"
+        >
+          <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden>
+            <path d="M32 6c-10.5 0-19 8.2-19 18.5C13 38.3 32 58 32 58s19-19.7 19-33.5C51 14.2 42.5 6 32 6z" fill="#fff" />
+            <circle cx="32" cy="24.5" r="7" fill="var(--accent)" />
+          </svg>
+        </Link>
+        <div ref={rowRef} className="relative flex">
           {/* Sliding highlight */}
-          <span
-            aria-hidden
-            className="tab-pill absolute inset-y-0 left-0 rounded-[22px] bg-white/12"
-            style={{ width: `${100 / items.length}%`, transform: `translateX(${idx * 100}%)` }}
-          />
-          {items.map(({ id, label, Icon, href }) => {
+          {pill && (
+            <span
+              aria-hidden
+              className="tab-pill absolute inset-y-0 left-0 rounded-[22px] bg-white/12"
+              style={{ width: pill.w, transform: `translateX(${pill.x}px)` }}
+            />
+          )}
+          {items.map(({ id, label, Icon, href }, i) => {
             const on = id === active;
             return (
-              <a
-                key={id}
-                href={href}
-                onClick={(e) => {
-                  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-                  e.preventDefault();
-                  go(id);
-                }}
-                aria-current={on ? "page" : undefined}
-                className={`relative z-[1] flex h-[58px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[22px] font-medium transition-colors duration-300 ${
-                  items.length > 4 ? "text-[11px]" : "text-[12px]"
-                } ${
-                  on ? "tab-pop text-accent" : "text-white/75 hover:text-white"
-                }`}
-              >
-                <Icon size={22} strokeWidth={on ? 2.4 : 1.8} aria-hidden />
-                <span className="max-w-full truncate px-0.5">{label}</span>
-              </a>
+              <Fragment key={id}>
+                {i === half && <span aria-hidden className="w-[74px] shrink-0" />}
+                <a
+                  ref={(el) => {
+                    tabEls.current[id] = el;
+                  }}
+                  href={href}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                    e.preventDefault();
+                    go(id);
+                  }}
+                  aria-current={on ? "page" : undefined}
+                  className={`relative z-[1] flex h-[58px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[22px] font-medium transition-colors duration-300 ${
+                    items.length > 4 ? "text-[10.5px]" : "text-[11.5px]"
+                  } ${on ? "tab-pop text-accent" : "text-white/75 hover:text-white"}`}
+                >
+                  <Icon size={22} strokeWidth={on ? 2.4 : 1.8} aria-hidden />
+                  <span className="max-w-full truncate px-0.5">{label}</span>
+                </a>
+              </Fragment>
             );
           })}
         </div>

@@ -86,3 +86,10 @@ export type OutageAlert = {
 
 /** Official weather warning (НИМХ via MeteoAlarm) for the city area. */
 export type WeatherWarning = { id: string; level: "yellow" | "orange" | "red"; event: string; text: string; until: string };
+
+export type Address = {
+  id: string;
+  label: string;
+  street: string | null;
+  neighborhood: string;
+};

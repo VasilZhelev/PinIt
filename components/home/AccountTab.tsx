@@ -1,14 +1,14 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Lock, LogOut, ShieldCheck, User } from "lucide-react";
+import { ChevronRight, Home, Lock, LogOut, ShieldCheck, User } from "lucide-react";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { StatusPill } from "@/components/StatusPill";
 import { hideOnError } from "@/lib/img";
 import { getCategory } from "@/lib/config";
-import { fmtAgo, t, tAcc, tAuth, tGo, tNeeds } from "@/lib/strings.bg";
+import { fmtAgo, t, tAcc, tAddr, tAuth, tGo, tNeeds } from "@/lib/strings.bg";
 import { signOut } from "@/app/login/actions";
-import type { RankedSignal } from "@/lib/types";
+import type { Address, RankedSignal } from "@/lib/types";
 import type { NeedsInfo } from "./NavigateTab";
 import { TAB_BAR_SPACE } from "./TabBar";
 
@@ -16,7 +16,7 @@ type Me = { email: string | null; role: "citizen" | "admin" } | null;
 const SHOW = 4;
 
 /** "Акаунт" tab: who you are, your reports, settings and sign-out. */
-export function AccountTab({ me, needs, mine }: { me: Me; needs: NeedsInfo; mine: RankedSignal[] }) {
+export function AccountTab({ me, needs, mine, addresses }: { me: Me; needs: NeedsInfo; mine: RankedSignal[]; addresses: Address[] }) {
   const [all, setAll] = useState(false);
   const staff = me?.role === "admin";
   const done = mine.filter((s) => s.status === "fixed" || s.status === "confirmed").length;
@@ -107,8 +107,22 @@ export function AccountTab({ me, needs, mine }: { me: Me; needs: NeedsInfo; mine
         {/* Settings */}
         <h2 className="mt-7 px-1 text-[20px] font-bold">{tAcc.settings}</h2>
         <ul className="mt-2 overflow-hidden rounded-[12px] bg-card">
+          <li>
+            <button onClick={() => (location.hash = "outages")} className="flex min-h-[56px] w-full items-center gap-3 px-3.5 py-2.5 text-left">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[#5ac8fa] text-black">
+                <Home size={17} aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-semibold">{tAddr.title}</span>
+                <span className="block truncate text-[12px] text-ink-2">
+                  {addresses.length ? addresses.map((a) => a.label).join(", ") : tAddr.add}
+                </span>
+              </span>
+              <ChevronRight size={17} className="shrink-0 text-ink-3" aria-hidden />
+            </button>
+          </li>
           {!staff && (
-            <li>
+            <li className="border-t border-hair">
               <Link href={`/profile/needs?next=${encodeURIComponent("/#account")}`} className="flex min-h-[56px] items-center gap-3 px-3.5 py-2.5">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[#30d158] text-black">
                   <ShieldCheck size={17} aria-hidden />
