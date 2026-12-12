@@ -141,7 +141,7 @@ export default function HomeClient({
 
       {/* Selected signal preview */}
       <Sheet aboveTabBar open={!!sel} onClose={() => setSelected(null)} label={sel?.category_name ?? ""}>
-        {sel && <Preview s={sel} onRoute={() => setNavTo(sel)} />}
+        {sel && <Preview s={sel} onRoute={me?.role === "admin" ? () => setNavTo(sel) : undefined} />}
       </Sheet>
 
       {navTo && (
@@ -241,7 +241,8 @@ function Thumb({ s }: { s: RankedSignal }) {
   );
 }
 
-function Preview({ s, onRoute }: { s: RankedSignal; onRoute: () => void }) {
+/** onRoute is given only to staff (admin profiles): routing to a signal is a staff tool. */
+function Preview({ s, onRoute }: { s: RankedSignal; onRoute?: () => void }) {
   const cat = getCategory(s.category_id);
   return (
     <div className="px-5 pb-3 pt-1">
@@ -274,14 +275,20 @@ function Preview({ s, onRoute }: { s: RankedSignal; onRoute: () => void }) {
       <p className="mt-3 flex items-center gap-1.5 text-[14px] text-ink-2">
         <Users size={16} aria-hidden /> {t.confirmations(s.confirmations_count)}
       </p>
-      <div className="mt-4 grid grid-cols-2 gap-2">
-        <button onClick={onRoute} className="btn btn-primary rounded-[12px]">
-          <Navigation size={19} aria-hidden /> {tNav2.route}
-        </button>
-        <Link href={`/s/${s.id}`} className="btn btn-tinted rounded-[12px]">
+      {onRoute ? (
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <button onClick={onRoute} className="btn btn-primary rounded-[12px]">
+            <Navigation size={19} aria-hidden /> {tNav2.route}
+          </button>
+          <Link href={`/s/${s.id}`} className="btn btn-tinted rounded-[12px]">
+            {t.details}
+          </Link>
+        </div>
+      ) : (
+        <Link href={`/s/${s.id}`} className="btn btn-primary mt-4 w-full rounded-[12px]">
           {t.details}
         </Link>
-      </div>
+      )}
     </div>
   );
 }
