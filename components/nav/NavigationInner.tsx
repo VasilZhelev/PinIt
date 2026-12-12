@@ -167,8 +167,14 @@ export default function NavigationInner({
   // ── Map layers ───────────────────────────────────────────────────────
   useEffect(() => {
     if (!map) return;
+    let alive = true;
     const ensure = () => {
-      if (!map.isStyleLoaded()) return;
+      if (!alive) return;
+      // Still loading tiles/style: try again once the map is idle, so the route is never left undrawn.
+      if (!map.isStyleLoaded()) {
+        map.once("idle", ensure);
+        return;
+      }
       if (!map.getSource("nav-route")) {
         map.addSource("nav-route", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         map.addLayer({
@@ -186,6 +192,41 @@ export default function NavigationInner({
           paint: { "line-color": ROUTE_COLOR, "line-width": 7 },
         });
       }
+      // Walking: round blue dots along the path (like Google Maps); driving: solid line with a white casing.
+      if (!map.hasImage("nav-dot")) {
+        const px = Math.max(2, window.devicePixelRatio || 1);
+        const size = 13 * px;
+        const c = document.createElement("canvas");
+        c.width = c.height = size;
+        const g = c.getContext("2d")!;
+        g.beginPath();
+        g.arc(size / 2, size / 2, size / 2 - 2.2 * px, 0, Math.PI * 2);
+        g.fillStyle = ROUTE_COLOR;
+        g.fill();
+        g.lineWidth = 2 * px;
+        g.strokeStyle = "#ffffff";
+        g.stroke();
+        map.addImage("nav-dot", g.getImageData(0, 0, size, size), { pixelRatio: px });
+      }
+      if (!map.getLayer("nav-route-dots")) {
+        map.addLayer({
+          id: "nav-route-dots",
+          type: "symbol",
+          source: "nav-route",
+          layout: {
+            "symbol-placement": "line",
+            "symbol-spacing": 14,
+            "icon-image": "nav-dot",
+            "icon-allow-overlap": true,
+            "icon-ignore-placement": true,
+            "icon-rotation-alignment": "map",
+          },
+        });
+      }
+      const walk = mode === "foot";
+      map.setLayoutProperty("nav-route-casing", "visibility", walk ? "none" : "visible");
+      map.setLayoutProperty("nav-route-line", "visibility", walk ? "none" : "visible");
+      map.setLayoutProperty("nav-route-dots", "visibility", walk ? "visible" : "none");
       (map.getSource("nav-route") as GeoJSONSource).setData({
         type: "Feature",
         properties: {},
@@ -195,9 +236,10 @@ export default function NavigationInner({
     ensure();
     map.on("styledata", ensure);
     return () => {
+      alive = false;
       map.off("styledata", ensure);
     };
-  }, [map, route]);
+  }, [map, route, mode]);
 
   // Destination flag.
   useEffect(() => {
