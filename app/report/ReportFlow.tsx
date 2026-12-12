@@ -378,41 +378,71 @@ export default function ReportFlow() {
             {dots}
             <span className="w-11" />
           </header>
-          <div className="caps mt-6 text-accent">{t.step(1, 2)}</div>
-          <h1 className="mt-1 text-[40px] font-bold leading-none tracking-tight">{t.photoTitle}</h1>
-          <p className="mt-2 text-[17px] text-ink-2">{t.photoFirstHint}</p>
+          <h1 className="mt-5 text-[34px] font-bold leading-tight tracking-[-0.02em]">{t.photoTitle}</h1>
+          <p className="mt-1 text-[16px] leading-snug text-ink-2">{t.photoFirstHint}</p>
 
-          <label className="relative mt-6 flex flex-1 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-[32px] bg-card-2 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]">
+          {/* Viewfinder: tap anywhere to open the camera */}
+          <label className="relative mt-5 flex flex-1 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-[24px] bg-card-2">
             <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={onFile} />
-            {processing ? (
-              <span className="flex items-center gap-2 text-ink-2">
-                <Loader2 className="spin" size={22} aria-hidden /> {t.photoProcessing}
-              </span>
-            ) : preview ? (
+            {preview ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={preview} alt="" className="absolute inset-0 h-full w-full object-cover" />
             ) : (
               <>
-                <span className="flex h-28 w-28 items-center justify-center rounded-full bg-accent text-white shadow-[0_12px_50px_rgba(62,166,255,0.5)]">
-                  <Camera size={48} aria-hidden />
+                {/* corner brackets */}
+                {["left-4 top-4 border-l-[3px] border-t-[3px] rounded-tl-[14px]", "right-4 top-4 border-r-[3px] border-t-[3px] rounded-tr-[14px]", "bottom-4 left-4 border-b-[3px] border-l-[3px] rounded-bl-[14px]", "bottom-4 right-4 border-b-[3px] border-r-[3px] rounded-br-[14px]"].map((c) => (
+                  <span key={c} aria-hidden className={`absolute h-9 w-9 border-white/70 ${c}`} />
+                ))}
+                <span className="viewfinder-pulse flex h-20 w-20 items-center justify-center rounded-full border-2 border-white/25" aria-hidden>
+                  <span className="h-2.5 w-2.5 rounded-full bg-accent" />
                 </span>
-                <span className="mt-5 text-[22px] font-semibold">{t.takePhoto}</span>
+                <span className="mt-4 text-[17px] font-semibold text-white/90">{t.aimHint}</span>
+                <div className="absolute inset-x-0 bottom-8 flex flex-wrap justify-center gap-1.5 px-6">
+                  {t.photoTips.map((tip, i) => (
+                    <span key={tip} className="flex items-center gap-1.5 rounded-full bg-black/35 px-3 py-1.5 text-[13px] font-medium text-white/85 backdrop-blur">
+                      <span className="flex h-4 w-4 items-center justify-center rounded-full bg-white/20 text-[10px] font-bold">{i + 1}</span>
+                      {tip}
+                    </span>
+                  ))}
+                </div>
               </>
+            )}
+            {processing && (
+              <span className="absolute inset-0 flex items-center justify-center gap-2 bg-black/55 text-[15px] font-medium text-white">
+                <Loader2 className="spin" size={22} aria-hidden /> {t.photoProcessing}
+              </span>
             )}
           </label>
           {photoErr && <p className="mt-3 text-[15px] text-danger">{photoErr}</p>}
-          <div className="pb-2 pt-3">
-            {preview ? (
-              <button className="btn btn-primary h-[60px] w-full rounded-[22px] text-[18px]" onClick={() => go(2)}>
+
+          {/* Camera controls */}
+          {preview ? (
+            <div className="pb-2 pt-4">
+              <button className="btn btn-primary h-[56px] w-full rounded-[16px] text-[18px]" onClick={() => go(2)}>
                 {t.next}
               </button>
-            ) : (
-              <label className="btn btn-plain w-full cursor-pointer text-white/80">
+            </div>
+          ) : (
+            <div className="grid grid-cols-3 items-center pb-3 pt-5">
+              <label className="flex cursor-pointer flex-col items-center gap-1 justify-self-start" aria-label={t.choosePhoto}>
                 <input type="file" accept="image/*" className="sr-only" onChange={onFile} />
-                <ImageIcon size={20} aria-hidden /> {t.choosePhoto}
+                <span className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-card-2 text-white">
+                  <ImageIcon size={22} aria-hidden />
+                </span>
+                <span className="text-[12px] font-medium text-ink-2">{t.gallery}</span>
               </label>
-            )}
-          </div>
+              <label className="flex cursor-pointer flex-col items-center gap-1.5 justify-self-center" aria-label={t.takePhoto}>
+                <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={onFile} />
+                <span className="flex h-[78px] w-[78px] items-center justify-center rounded-full border-[4px] border-white">
+                  <span className="flex h-[62px] w-[62px] items-center justify-center rounded-full bg-accent text-white shadow-[0_8px_30px_rgba(62,166,255,0.45)]">
+                    <Camera size={28} aria-hidden />
+                  </span>
+                </span>
+                <span className="text-[13px] font-semibold">{t.takePhoto}</span>
+              </label>
+              <span />
+            </div>
+          )}
         </section>
       )}
 

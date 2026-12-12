@@ -36,6 +36,9 @@ export const t = {
 
   // report step 1
   photoTitle: "Снимай проблема",
+  aimHint: "Насочи камерата към проблема",
+  photoTips: ["Отблизо и ясно", "С малко от улицата", "Без лица и номера"],
+  gallery: "Галерия",
   photoHint: "Една ясна снимка стига.",
   takePhoto: "Снимай",
   choosePhoto: "Избери от галерията",

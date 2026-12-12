@@ -452,3 +452,8 @@ html[data-tab-dir="left"]::view-transition-new(root) { animation-name: vt-in-lef
   border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
 }
 .nav-obstacle-hit { background: #ff453a; color: #fff; width: 24px; height: 24px; }
+
+/* Report step 1 viewfinder: slow breathing focus ring */
+.viewfinder-pulse { animation: vf-pulse 2.4s ease-in-out infinite; }
+@keyframes vf-pulse { 0%, 100% { scale: 1; opacity: 0.9; } 50% { scale: 1.12; opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .viewfinder-pulse { animation: none; } }

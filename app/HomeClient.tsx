@@ -10,7 +10,8 @@ import { OutagesTab } from "@/components/home/OutagesTab";
 import { NavigateTab, type NeedsInfo } from "@/components/home/NavigateTab";
 import { SignalsMap } from "@/components/map";
 import { Sheet } from "@/components/Sheet";
-import { DeadlineBadge, StatusPill } from "@/components/StatusPill";
+import { StatusPill } from "@/components/StatusPill";
+import { StatusTracker } from "@/components/StatusTracker";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { useLiveSignals } from "@/components/useLiveSignals";
 import { getCategory } from "@/lib/config";
@@ -259,9 +260,10 @@ function Preview({ s, onRoute }: { s: RankedSignal; onRoute: () => void }) {
           </p>
         </div>
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <StatusPill status={s.status} />
-        <DeadlineBadge deadline={s.deadline} overdue={s.overdue} status={s.status} />
+      <div className="mt-3">
+        <StatusTracker status={s.status} deadline={s.deadline} overdue={s.overdue} />
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-2 empty:hidden">
         {s.source === "camera" && s.confirmations_count === 0 && (
           <span className="rounded-full bg-fill px-2.5 py-1 text-[13px] font-medium text-ink-2">
             {t.camera}, {t.unverified}
