@@ -3,6 +3,7 @@ import { dist, fromOsrmAll, obstaclesOnRoute, sideStep, snap, type LngLat, type 
 import { config, inRegion, MUNI } from "@/lib/config";
 import { getMe } from "@/lib/auth";
 import { loadNeeds } from "@/lib/needs";
+import { assessSignal, type Passability, type Traveller } from "@/lib/passability";
 import { supabasePublic } from "@/lib/supabase/server";
 import { OPEN_STATUSES } from "@/lib/types";
 
@@ -38,34 +39,46 @@ async function osrm(mode: TravelMode, points: LngLat[], alternatives: boolean, t
   return [];
 }
 
-/** Which categories this user wants routed around; null when signed out / no preferences / disabled. */
-async function avoidCategories(enabled: boolean): Promise<string[] | null> {
-  if (!enabled) return null;
+type Prefs = { cats: string[] | null; mobility: boolean };
+
+/** Which categories this user wants routed around (null when signed out / none / disabled), and whether
+ * they move with a wheelchair, stroller or walking aid (then the AI verdict is judged for a wheelchair). */
+async function userPrefs(enabled: boolean): Promise<Prefs> {
   const me = await getMe();
-  if (!me) return null;
+  if (!me) return { cats: null, mobility: false };
   const needs = await loadNeeds(me.id);
+  const mobility = /колич|инвалид|бебешк|проходил|патериц|бастун|трудно ход|трудно вървя|wheelchair|stroller/i.test(needs.text);
+  if (!enabled) return { cats: null, mobility };
   const cats = needs.avoidAll ? config.categories.map((c) => c.id) : needs.avoid;
-  return cats.length ? cats : null;
+  return { cats: cats.length ? cats : null, mobility };
 }
 
-async function loadObstacles(cats: string[], start: LngLat, dest: LngLat): Promise<Obstacle[]> {
+type Obs = Obstacle & { passRaw?: Passability | null };
+
+async function loadObstacles(cats: string[], start: LngLat, dest: LngLat): Promise<Obs[]> {
   const [a, b] = [start, dest];
   const pad = 0.02;
   const [w, e] = [Math.min(a[0], b[0]) - pad, Math.max(a[0], b[0]) + pad];
   const [s, n] = [Math.min(a[1], b[1]) - pad, Math.max(a[1], b[1]) + pad];
   try {
-    const { data } = await supabasePublic()
-      .from("signals")
-      .select("id,lat,lng,category_id,photo_url,description,status,created_at")
-      .eq("municipality_id", MUNI)
-      .in("status", OPEN_STATUSES)
-      .in("category_id", cats)
-      .gte("lat", s)
-      .lte("lat", n)
-      .gte("lng", w)
-      .lte("lng", e)
-      .limit(300);
-    return (data ?? [])
+    const query = (cols: string) =>
+      supabasePublic()
+        .from("signals")
+        .select(cols)
+        .eq("municipality_id", MUNI)
+        .in("status", OPEN_STATUSES)
+        .in("category_id", cats)
+        .gte("lat", s)
+        .lte("lat", n)
+        .gte("lng", w)
+        .lte("lng", e)
+        .limit(300);
+    const base = "id,lat,lng,category_id,photo_url,description,status,created_at";
+    // extra_photos / passability come with patch-04; fall back if it has not been run yet.
+    let { data, error } = await query(`${base},extra_photos,passability`);
+    if (error) ({ data, error } = await query(base));
+    const rows = (data ?? []) as unknown as Record<string, unknown>[];
+    return rows
       .map((r) => ({
         id: r.id as string,
         lat: r.lat as number,
@@ -75,6 +88,8 @@ async function loadObstacles(cats: string[], start: LngLat, dest: LngLat): Promi
         description: (r.description as string | null) ?? null,
         status: r.status as string,
         createdAt: r.created_at as string,
+        extraPhotos: (r.extra_photos as string[] | undefined) ?? [],
+        passRaw: (r.passability as Passability | null | undefined) ?? null,
       }))
       // Where you start and where you go are never "obstacles" (you are already there / it is the goal).
       .filter((o) => dist([o.lng, o.lat], dest) > 30 && dist([o.lng, o.lat], start) > 30);
@@ -84,6 +99,7 @@ async function loadObstacles(cats: string[], start: LngLat, dest: LngLat): Promi
 }
 
 export async function GET(req: NextRequest) {
+  const started = Date.now();
   const q = req.nextUrl.searchParams;
   const [fLng, fLat, tLng, tLat] = ["fromLng", "fromLat", "toLng", "toLat"].map((k) => num(q.get(k)));
   const mode: TravelMode = q.get("mode") === "foot" ? "foot" : "car";
@@ -93,7 +109,8 @@ export async function GET(req: NextRequest) {
   const from: LngLat = [fLng!, fLat!];
   const to: LngLat = [tLng!, tLat!];
 
-  const [routes, cats] = await Promise.all([osrm(mode, [from, to], true), avoidCategories(q.get("avoid") !== "0")]);
+  const [routes, prefs] = await Promise.all([osrm(mode, [from, to], true), userPrefs(q.get("avoid") !== "0")]);
+  const cats = prefs.cats;
   if (!routes.length) return NextResponse.json({ error: "no_route" }, { status: 502 });
   const fastest = routes[0];
   if (!cats) return NextResponse.json({ ...fastest, avoid: null });
@@ -132,13 +149,30 @@ export async function GET(req: NextRequest) {
     best = pick(candidates);
   }
 
+  // AI verdict for every obstacle that could not be avoided, judged for how this person travels.
+  const who: Traveller = mode === "car" ? "car" : prefs.mobility ? "wheelchair" : "pedestrian";
+  const verdictDeadline = Math.max(1500, 9000 - (Date.now() - started));
+  const blocked = await Promise.all(
+    best.hit.slice(0, 5).map(async (o: Obs) => {
+      const p = o.passRaw ?? (o.photo ? await assessSignal(o.id, verdictDeadline).catch(() => null) : null);
+      const { passRaw: _raw, ...rest } = o;
+      void _raw;
+      return { ...rest, pass: p ? { level: p[who], note: p.note, who } : null };
+    }),
+  );
+  const strip = (o: Obs) => {
+    const { passRaw: _raw, ...rest } = o;
+    void _raw;
+    return rest;
+  };
+
   return NextResponse.json({
     ...best.r,
     avoid: {
       categories: cats,
       avoided: Math.max(0, onFastest.length - best.hit.length),
-      onRoute: best.hit,
-      nearby: obstacles.slice(0, 150),
+      onRoute: [...blocked, ...best.hit.slice(5).map(strip)],
+      nearby: obstacles.slice(0, 150).map(strip),
     },
   });
 }

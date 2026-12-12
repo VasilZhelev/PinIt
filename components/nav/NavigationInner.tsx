@@ -21,6 +21,7 @@ import {
   Navigation,
   RotateCw,
   ShieldCheck,
+  Sparkles,
   TriangleAlert,
   Undo2,
   Volume2,
@@ -550,6 +551,7 @@ export default function NavigationInner({
                   </p>
                   {avoidInfo &&
                     (avoidInfo.onRoute.length ? (
+                      <>
                       <button
                         type="button"
                         onClick={() => setOpenObs(avoidInfo.onRoute[0].id)}
@@ -561,6 +563,18 @@ export default function NavigationInner({
                           {tGo.seeObstacle} <ChevronRight size={15} aria-hidden />
                         </span>
                       </button>
+                      {(() => {
+                        const judged = avoidInfo.onRoute.filter((o) => o.pass && o.pass.level !== "unknown");
+                        if (!judged.length) return null;
+                        const ok = judged.filter((o) => o.pass!.level !== "no").length;
+                        return (
+                          <p className="mt-1.5 flex items-center gap-1.5 px-1 text-[12px] font-medium text-ink-2">
+                            <Sparkles size={13} className="text-accent" aria-hidden />
+                            {tGo.passAi}: {tGo.passSummary(ok, judged.length - ok)}
+                          </p>
+                        );
+                      })()}
+                      </>
                     ) : (
                       <p className="mt-2 flex items-center gap-1.5 text-[13px] font-semibold text-[#30d158]">
                         <ShieldCheck size={15} aria-hidden />
@@ -606,6 +620,30 @@ export default function NavigationInner({
   );
 }
 
+const PASS_STYLE: Record<string, string> = {
+  yes: "bg-[#30d158]/15 text-[#30d158]",
+  careful: "bg-[#ff9f0a]/15 text-[#ff9f0a]",
+  no: "bg-[#ff453a]/15 text-[#ff6b61]",
+  unknown: "bg-fill text-ink-2",
+};
+
+/** AI verdict: can this person get past the obstacle, judged from the report's photos. */
+function PassVerdict({ pass, hasPhotos }: { pass: Obstacle["pass"] | null; hasPhotos: boolean }) {
+  const level = pass?.level ?? "unknown";
+  return (
+    <div className={`mt-3 rounded-[12px] p-3 ${PASS_STYLE[level]}`}>
+      <p className="flex items-center gap-1.5 text-[14px] font-bold">
+        <Sparkles size={15} aria-hidden />
+        {tGo.passLevel[level]}
+        {pass && <span className="font-medium opacity-80">· {tGo.passWho[pass.who]}</span>}
+      </p>
+      <p className="mt-1 text-[14px] leading-snug text-ink">
+        {pass?.note || (hasPhotos ? tGo.passLevel.unknown : tGo.passNoPhotos)}
+      </p>
+    </div>
+  );
+}
+
 /** What is this obstacle? Photo, type, status and how far it is; blocked ones can be paged through. */
 function ObstacleCard({
   avoidInfo,
@@ -622,7 +660,8 @@ function ObstacleCard({
   onClose: () => void;
   onShow: (o: Obstacle) => void;
 }) {
-  const o = avoidInfo.nearby.find((x) => x.id === id) ?? avoidInfo.onRoute.find((x) => x.id === id);
+  // On-route entries carry the AI verdict, so prefer them.
+  const o = avoidInfo.onRoute.find((x) => x.id === id) ?? avoidInfo.nearby.find((x) => x.id === id);
   const blocked = avoidInfo.onRoute;
   const idx = blocked.findIndex((x) => x.id === id);
   useEffect(() => {
@@ -632,13 +671,24 @@ function ObstacleCard({
   if (!o) return null;
   const cat = getCategory(o.category);
   const onWay = idx >= 0;
+  const photos = [o.photo, ...(o.extraPhotos ?? [])].filter((u): u is string => !!u);
   const away = pos ? dist(pos, [o.lng, o.lat]) : null;
   return (
     <div className="absolute inset-x-0 bottom-0 z-30 px-3 pb-[max(12px,env(safe-area-inset-bottom))]" role="dialog" aria-label={cat?.name ?? tGo.obstacle}>
-      <div className="anim-sheet overflow-hidden rounded-[16px] bg-card shadow-float">
-        {o.photo && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={o.photo} alt={cat?.name ?? ""} className="aspect-[16/9] w-full bg-fill object-cover" onError={(e) => (e.currentTarget.style.display = "none")} />
+      <div className="anim-sheet max-h-[78dvh] overflow-y-auto rounded-[16px] bg-card shadow-float">
+        {photos.length > 0 && (
+          <div className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto">
+            {photos.map((src, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={src}
+                src={src}
+                alt={i ? `${tGo.obstacle} · ${i + 1}` : cat?.name ?? ""}
+                className={`aspect-[16/9] shrink-0 snap-start bg-fill object-cover ${photos.length > 1 ? "w-[86%]" : "w-full"} ${i ? "ml-1" : ""}`}
+                onError={(e) => (e.currentTarget.style.display = "none")}
+              />
+            ))}
+          </div>
         )}
         <div className="p-4">
           <div className="flex items-start gap-3">
@@ -663,6 +713,7 @@ function ObstacleCard({
             </button>
           </div>
           {o.description && <p className="mt-3 text-[15px] leading-snug">{o.description}</p>}
+          {onWay && <PassVerdict pass={o.pass ?? null} hasPhotos={photos.length > 1} />}
 
           <div className="mt-4 flex items-center gap-2">
             {onWay && blocked.length > 1 && (

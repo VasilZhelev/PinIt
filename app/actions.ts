@@ -18,6 +18,8 @@ export async function createSignal(input: {
   lng: number;
   token: string;
   severity?: number;
+  /** Up to 3 photos of the surroundings (for the AI "can I pass?" check). */
+  extraPhotos?: string[];
 }): Promise<Result<{ id: string; createdAt: string }>> {
   if (!hasSupabase()) return { ok: false, error: "config" };
   const cat = getCategory(input.category);
@@ -25,6 +27,7 @@ export async function createSignal(input: {
   if (!Number.isFinite(input.lat) || !Number.isFinite(input.lng) || !inBounds(input.lat, input.lng))
     return { ok: false, error: "location" };
   const photo = input.photoUrl && /^https:\/\//.test(input.photoUrl) ? input.photoUrl : null;
+  const extra = (input.extraPhotos ?? []).filter((u) => typeof u === "string" && /^https:\/\//.test(u)).slice(0, 3);
   const neighborhood = await reverseNeighborhood(input.lat, input.lng);
   const row = {
     municipality_id: MUNI,
@@ -38,9 +41,16 @@ export async function createSignal(input: {
     source: "citizen" as const,
     status: "new" as const,
     reporter_token: String(input.token).slice(0, 64),
+    ...(extra.length ? { extra_photos: extra } : {}),
   };
   const sb = hasService() ? supabaseAdmin() : supabasePublic();
-  const { data, error } = await sb.from("signals").insert(row).select("id,created_at").single();
+  let { data, error } = await sb.from("signals").insert(row).select("id,created_at").single();
+  // Extra photos need patch-04; never lose a report because that column is missing.
+  if (error && extra.length) {
+    const { extra_photos: _drop, ...plain } = row as typeof row & { extra_photos?: string[] };
+    void _drop;
+    ({ data, error } = await sb.from("signals").insert(plain).select("id,created_at").single());
+  }
   if (error || !data) {
     console.error("createSignal", error?.message);
     return { ok: false, error: "db" };

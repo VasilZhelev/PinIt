@@ -3,7 +3,7 @@ import { hideOnError } from "@/lib/img";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Camera, Check, ChevronLeft, ImageIcon, LocateFixed, Loader2, PenLine, Send, Sparkles, Users } from "lucide-react";
+import { AlertTriangle, Camera, Check, ChevronLeft, ImageIcon, ImagePlus, LocateFixed, Loader2, PenLine, Send, Sparkles, Users, X } from "lucide-react";
 import { PickMap } from "@/components/map";
 import { Sheet } from "@/components/Sheet";
 import { CategoryIcon } from "@/components/CategoryIcon";
@@ -19,6 +19,8 @@ import type { Signal } from "@/lib/types";
 
 type Step = 1 | 2 | "done";
 type Upload = { state: "idle" | "uploading" | "done" | "error"; url: string | null };
+type Extra = { id: string; preview: string; promise: Promise<string | null>; state: "uploading" | "done" | "error" };
+const MAX_EXTRA = 3;
 type Suggestion = {
   valid: boolean;
   description: string;
@@ -65,6 +67,9 @@ export default function ReportFlow() {
   const [sending, setSending] = useState(false);
   const [sendErr, setSendErr] = useState<string | null>(null);
   const [dups, setDups] = useState<Signal[]>([]);
+
+  // Photos of the surroundings (optional): help the AI judge whether people can pass the obstacle.
+  const [extras, setExtras] = useState<Extra[]>([]);
 
   // done
   const [created, setCreated] = useState<{ id: string; createdAt: string } | null>(null);
@@ -115,6 +120,37 @@ export default function ReportFlow() {
       setClassifying(false);
     }
   }, []);
+
+  async function onExtraFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []).slice(0, MAX_EXTRA - extras.length);
+    e.target.value = "";
+    for (const f of files) {
+      try {
+        const blob = await resizeImage(f);
+        const id = crypto.randomUUID();
+        const promise = supabaseConfigured()
+          ? uploadPhoto(blob, "signals")
+              .then((url) => {
+                setExtras((xs) => xs.map((x) => (x.id === id ? { ...x, state: "done" } : x)));
+                return url;
+              })
+              .catch(() => {
+                setExtras((xs) => xs.map((x) => (x.id === id ? { ...x, state: "error" } : x)));
+                return null;
+              })
+          : Promise.resolve(null);
+        setExtras((xs) => (xs.length >= MAX_EXTRA ? xs : [...xs, { id, preview: URL.createObjectURL(blob), promise, state: "uploading" }]));
+      } catch {
+        setPhotoErr(t.photoError);
+      }
+    }
+  }
+  const removeExtra = (id: string) =>
+    setExtras((xs) => {
+      const x = xs.find((y) => y.id === id);
+      if (x) URL.revokeObjectURL(x.preview);
+      return xs.filter((y) => y.id !== id);
+    });
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
@@ -210,7 +246,9 @@ export default function ReportFlow() {
         setSending(false);
         return;
       }
+      const extraPhotos = (await Promise.all(extras.map((x) => x.promise))).filter((u): u is string => !!u);
       const res = await createSignal({
+        extraPhotos,
         category,
         description: note,
         photoUrl,
@@ -225,6 +263,13 @@ export default function ReportFlow() {
         return;
       }
       setMine(res.data.id, "new");
+      // AI "can people pass this?" check runs in the background; the report never waits for it.
+      void fetch("/api/assess", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: res.data.id }),
+        keepalive: true,
+      }).catch(() => {});
       setCreated(res.data);
       setDups([]);
       setStep("done");
@@ -436,6 +481,50 @@ export default function ReportFlow() {
                   <span className="text-ink-2">{t.retake}</span>
                 )}
                 {suggestion?.has_people_or_plates && <span className="block text-ink-3">{t.aiPeopleHint}</span>}
+              </div>
+            </div>
+
+            {/* Surroundings photos (optional) */}
+            <div className="mt-4">
+              <div className="caps flex items-baseline gap-1.5 text-ink-2">
+                {t.extraTitle} <span className="normal-case tracking-normal text-ink-3">· {t.extraOptional}</span>
+              </div>
+              <div className="no-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1">
+                {extras.map((x) => (
+                  <div key={x.id} className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[12px] bg-card-2">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={x.preview} alt="" className="h-full w-full object-cover" />
+                    {x.state === "uploading" && (
+                      <span className="absolute inset-0 flex items-center justify-center bg-black/40">
+                        <Loader2 size={16} className="spin text-white" aria-hidden />
+                      </span>
+                    )}
+                    {x.state === "error" && (
+                      <span className="absolute inset-0 flex items-center justify-center bg-black/50">
+                        <AlertTriangle size={16} className="text-danger" aria-hidden />
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => removeExtra(x.id)}
+                      aria-label={t.extraRemove}
+                      className="absolute right-0.5 top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white"
+                    >
+                      <X size={13} aria-hidden />
+                    </button>
+                  </div>
+                ))}
+                {extras.length < MAX_EXTRA && (
+                  <label
+                    className="flex h-16 w-16 shrink-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[12px] border border-dashed border-ink-3/60 text-ink-2"
+                    aria-label={t.extraAdd}
+                  >
+                    <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={onExtraFile} />
+                    <ImagePlus size={20} aria-hidden />
+                    <span className="text-[11px] font-semibold">{extras.length}/{MAX_EXTRA}</span>
+                  </label>
+                )}
+                {extras.length === 0 && <p className="self-center pl-1 text-[13px] leading-snug text-ink-3">{t.extraHint}</p>}
               </div>
             </div>
 

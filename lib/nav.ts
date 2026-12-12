@@ -187,6 +187,9 @@ export type Obstacle = {
   description?: string | null;
   status?: string;
   createdAt?: string;
+  extraPhotos?: string[];
+  /** AI verdict for this user's way of travelling: can they get past it? */
+  pass?: { level: "yes" | "careful" | "no" | "unknown"; note: string; who: "pedestrian" | "wheelchair" | "car" } | null;
 };
 
 /** Obstacles within `meters` of the route line. */

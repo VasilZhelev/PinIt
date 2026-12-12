@@ -2,6 +2,11 @@ import type { Status } from "./types";
 
 export const t = {
   appTagline: "Сигнал за проблем в града — за 30 секунди.",
+  extraTitle: "Снимки наоколо",
+  extraOptional: "по желание",
+  extraHint: "Снимай пътя около препятствието. AI ще прецени дали хората в количка или с кола могат да минат.",
+  extraAdd: "Добави снимка наоколо",
+  extraRemove: "Махни снимката",
   promise: "Нито един сигнал без отговор.",
   report: "Подай сигнал",
   mySignals: "Моите сигнали",
@@ -436,6 +441,12 @@ export const tGo = {
   clear: "Без отбелязани препятствия по пътя",
   blocked: (n: number) => (n === 1 ? "1 препятствие не може да се заобиколи — внимавай" : `${n} препятствия не могат да се заобиколят — внимавай`),
   seeObstacle: "Виж какво е",
+  passLevel: { yes: "Може да се мине", careful: "Минава се внимателно", no: "Не минавай оттук", unknown: "AI не може да прецени" } as Record<string, string>,
+  passWho: { pedestrian: "пеша", wheelchair: "с количка", car: "с кола" } as Record<string, string>,
+  passAi: "Преценка на AI",
+  passNoPhotos: "Няма снимки наоколо, за да прецени AI.",
+  passSummary: (ok: number, no: number) =>
+    [ok ? `${ok} ${ok === 1 ? "може да се мине" : "могат да се минат"}` : "", no ? `${no} не` : ""].filter(Boolean).join(" · "),
   obstacle: "Препятствие",
   onTheWay: "По маршрута ти",
   nearTheWay: "Близо до маршрута",
