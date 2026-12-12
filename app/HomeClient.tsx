@@ -2,7 +2,8 @@
 import { hideOnError } from "@/lib/img";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Inbox, LogOut, MapPin, ShieldCheck, User, Users } from "lucide-react";
+import { ChevronRight, Inbox, LogOut, MapPin, Navigation, ShieldCheck, User, Users } from "lucide-react";
+import { NavigationView } from "@/components/nav";
 import { signOut } from "@/app/login/actions";
 import { tabFromHash, type Tab } from "@/components/home/TabBar";
 import { OutagesTab } from "@/components/home/OutagesTab";
@@ -13,7 +14,7 @@ import { CategoryIcon } from "@/components/CategoryIcon";
 import { useLiveSignals } from "@/components/useLiveSignals";
 import { getCategory } from "@/lib/config";
 import { getMine } from "@/lib/reporter";
-import { fmtAgo, t, tAuth } from "@/lib/strings.bg";
+import { fmtAgo, t, tAuth, tNav2 } from "@/lib/strings.bg";
 import type { Outage, RankedSignal, WeatherWarning } from "@/lib/types";
 
 export default function HomeClient({
@@ -33,6 +34,7 @@ export default function HomeClient({
   const [selected, setSelected] = useState<string | null>(null);
   const [mineOpen, setMineOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [navTo, setNavTo] = useState<RankedSignal | null>(null);
   const [mineIds, setMineIds] = useState<string[]>([]);
   const [tab, setTabState] = useState<Tab>("map");
 
@@ -134,8 +136,17 @@ export default function HomeClient({
 
       {/* Selected signal preview */}
       <Sheet aboveTabBar open={!!sel} onClose={() => setSelected(null)} label={sel?.category_name ?? ""}>
-        {sel && <Preview s={sel} />}
+        {sel && <Preview s={sel} onRoute={() => setNavTo(sel)} />}
       </Sheet>
+
+      {navTo && (
+        <NavigationView
+          dest={[navTo.lat, navTo.lng]}
+          title={navTo.category_name}
+          defaultMode="foot"
+          onClose={() => setNavTo(null)}
+        />
+      )}
 
       {/* Profile */}
       <Sheet aboveTabBar open={profileOpen} onClose={() => setProfileOpen(false)} label={tAuth.profile}>
@@ -210,7 +221,7 @@ function Thumb({ s }: { s: RankedSignal }) {
   );
 }
 
-function Preview({ s }: { s: RankedSignal }) {
+function Preview({ s, onRoute }: { s: RankedSignal; onRoute: () => void }) {
   const cat = getCategory(s.category_id);
   return (
     <div className="px-5 pb-3 pt-1">
@@ -242,9 +253,14 @@ function Preview({ s }: { s: RankedSignal }) {
       <p className="mt-3 flex items-center gap-1.5 text-[14px] text-ink-2">
         <Users size={16} aria-hidden /> {t.confirmations(s.confirmations_count)}
       </p>
-      <Link href={`/s/${s.id}`} className="btn btn-primary mt-4 w-full">
-        {t.details}
-      </Link>
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        <button onClick={onRoute} className="btn btn-primary rounded-[12px]">
+          <Navigation size={19} aria-hidden /> {tNav2.route}
+        </button>
+        <Link href={`/s/${s.id}`} className="btn btn-tinted rounded-[12px]">
+          {t.details}
+        </Link>
+      </div>
     </div>
   );
 }

@@ -427,3 +427,21 @@ html[data-tab-dir="left"]::view-transition-new(root) { animation-name: vt-in-lef
 @keyframes vt-in-left { from { transform: translateX(-100%); } }
 @keyframes tab-in-right { from { opacity: 0; translate: 60px 0; } to { opacity: 1; translate: 0 0; } }
 @keyframes tab-in-left { from { opacity: 0; translate: -60px 0; } to { opacity: 1; translate: 0 0; } }
+
+/* Navigation (components/nav): destination flag and user location puck with heading cone. */
+.nav-dest {
+  display: flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg);
+  background: #ff453a; border: 2.5px solid #fff; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+}
+.nav-dest svg { transform: rotate(45deg); }
+.nav-puck { position: relative; width: 26px; height: 26px; }
+.nav-puck-dot {
+  position: absolute; inset: 4px; border-radius: 50%; background: #0a84ff; border: 3px solid #fff;
+  box-shadow: 0 0 0 6px rgba(10, 132, 255, 0.22), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.nav-puck-cone {
+  position: absolute; left: 50%; top: -22px; width: 0; height: 0; transform: translateX(-50%);
+  border-left: 13px solid transparent; border-right: 13px solid transparent;
+  border-bottom: 30px solid rgba(10, 132, 255, 0.35);
+}

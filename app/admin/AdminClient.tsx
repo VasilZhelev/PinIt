@@ -2,7 +2,8 @@
 import { hideOnError } from "@/lib/img";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Camera, ExternalLink, List, Loader2, LogOut, Map as MapIcon, Users, Video, X } from "lucide-react";
+import { Camera, ExternalLink, List, Loader2, LogOut, Map as MapIcon, Navigation, Users, Video, X } from "lucide-react";
+import { NavigationView } from "@/components/nav";
 import { SignalsMap } from "@/components/map";
 import { DeadlineBadge, StatusPill, statusColor } from "@/components/StatusPill";
 import { CategoryIcon } from "@/components/CategoryIcon";
@@ -16,7 +17,7 @@ import { loadHistory, updateSignal } from "./actions";
 import { signOut } from "@/app/login/actions";
 import OutagesPanel from "./OutagesPanel";
 import { DeadlineTag, StatusTag } from "./StatusTags";
-import { tOut } from "@/lib/strings.bg";
+import { tNav2, tOut } from "@/lib/strings.bg";
 
 type Filters = { dept: string; hood: string; cat: string; status: string };
 
@@ -275,6 +276,7 @@ function Stat({ label, value, danger, onClick }: { label: string; value: number 
 }
 
 function Drawer({ s, onClose, onChanged }: { s: RankedSignal; onClose: () => void; onChanged: () => void }) {
+  const [navOpen, setNavOpen] = useState(false);
   const toast = useToast();
   const [history, setHistory] = useState<HistoryRow[] | null>(null);
   const [reply, setReply] = useState(s.staff_reply ?? "");
@@ -373,6 +375,11 @@ function Drawer({ s, onClose, onChanged }: { s: RankedSignal; onClose: () => voi
             )}
           </div>
           {s.description && <p className="mt-3 text-[16px]">{s.description}</p>}
+
+          <button onClick={() => setNavOpen(true)} className="btn btn-primary mt-4 w-full rounded-[12px]">
+            <Navigation size={19} aria-hidden /> {tNav2.route}
+          </button>
+          {navOpen && <NavigationView dest={[s.lat, s.lng]} title={s.category_name} defaultMode="car" onClose={() => setNavOpen(false)} />}
 
           <dl className="mt-4 divide-y divide-hair overflow-hidden rounded-2xl bg-card text-[15px]">
             <Row k={t.priority} v={`${Number(s.priority).toFixed(1)}${s.near_sensitive ? " (чувствително място)" : ""}`} />
