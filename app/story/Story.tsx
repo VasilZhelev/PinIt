@@ -85,7 +85,7 @@ export function Story() {
         </span>
         <Link
           href="/login"
-          className="flex h-11 items-center gap-1.5 rounded-[12px] bg-[var(--accent)] px-4 text-[15px] font-semibold text-white shadow-[0_8px_24px_-6px_rgba(10,132,255,.6)]"
+          className="flex h-11 items-center gap-1.5 rounded-[12px] bg-[#ffd60a] px-4 text-[15px] font-semibold text-[#1c1c1e]"
         >
           {s.use} <ArrowRight size={17} aria-hidden />
         </Link>
