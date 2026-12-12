@@ -42,7 +42,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
           <MySignalsWatcher />
           <Haptics />
-          <TabBar admin={me?.role === "admin"} />
+          {me?.role !== "admin" && <TabBar />}
         </ToastProvider>
       </body>
     </html>

@@ -2,8 +2,7 @@
 import { hideOnError } from "@/lib/img";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Navigation, Users } from "lucide-react";
-import { NavigationView } from "@/components/nav";
+import { Users } from "lucide-react";
 import { tabFromHash, type Tab } from "@/components/home/TabBar";
 import { OutagesTab } from "@/components/home/OutagesTab";
 import { NavigateTab, type NeedsInfo } from "@/components/home/NavigateTab";
@@ -17,7 +16,7 @@ import { CategoryIcon } from "@/components/CategoryIcon";
 import { useLiveSignals } from "@/components/useLiveSignals";
 import { getCategory } from "@/lib/config";
 import { getMine } from "@/lib/reporter";
-import { fmtAgo, t, tNav2 } from "@/lib/strings.bg";
+import { fmtAgo, t } from "@/lib/strings.bg";
 import type { Address, Outage, RankedSignal, WeatherWarning } from "@/lib/types";
 
 export default function HomeClient({
@@ -42,7 +41,6 @@ export default function HomeClient({
   const alerts = useAddressAlerts(liveOutages, addresses);
   const { signals } = useLiveSignals(initial, "home-signals");
   const [selected, setSelected] = useState<string | null>(null);
-  const [navTo, setNavTo] = useState<RankedSignal | null>(null);
   const [mineIds, setMineIds] = useState<string[]>([]);
   const [tab, setTabState] = useState<Tab>("map");
 
@@ -104,31 +102,21 @@ export default function HomeClient({
           alerts={alerts}
         />
       )}
-      {tab === "navigate" && <NavigateTab needs={needs} staff={me?.role === "admin"} />}
+      {tab === "navigate" && <NavigateTab needs={needs} />}
       {tab === "account" && <AccountTab me={me} needs={needs} mine={mine} addresses={addresses} />}
 
 
       {/* Selected signal preview */}
       <Sheet aboveTabBar open={!!sel} onClose={() => setSelected(null)} label={sel?.category_name ?? ""}>
-        {sel && <Preview s={sel} onRoute={me?.role === "admin" ? () => setNavTo(sel) : undefined} />}
+        {sel && <Preview s={sel} />}
       </Sheet>
-
-      {navTo && (
-        <NavigationView
-          dest={[navTo.lat, navTo.lng]}
-          title={navTo.category_name}
-          defaultMode="foot"
-          onClose={() => setNavTo(null)}
-        />
-      )}
 
     </main>
   );
 }
 
 
-/** onRoute is given only to staff (admin profiles): routing to a signal is a staff tool. */
-function Preview({ s, onRoute }: { s: RankedSignal; onRoute?: () => void }) {
+function Preview({ s }: { s: RankedSignal }) {
   const cat = getCategory(s.category_id);
   return (
     <div className="px-5 pb-3 pt-1">
@@ -161,20 +149,9 @@ function Preview({ s, onRoute }: { s: RankedSignal; onRoute?: () => void }) {
       <p className="mt-3 flex items-center gap-1.5 text-[14px] text-ink-2">
         <Users size={16} aria-hidden /> {t.confirmations(s.confirmations_count)}
       </p>
-      {onRoute ? (
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <button onClick={onRoute} className="btn btn-primary rounded-[12px]">
-            <Navigation size={19} aria-hidden /> {tNav2.route}
-          </button>
-          <Link href={`/s/${s.id}`} className="btn btn-tinted rounded-[12px]">
-            {t.details}
-          </Link>
-        </div>
-      ) : (
-        <Link href={`/s/${s.id}`} className="btn btn-primary mt-4 w-full rounded-[12px]">
-          {t.details}
-        </Link>
-      )}
+      <Link href={`/s/${s.id}`} className="btn btn-primary mt-4 w-full rounded-[12px]">
+        {t.details}
+      </Link>
     </div>
   );
 }

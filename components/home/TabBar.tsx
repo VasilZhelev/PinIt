@@ -3,18 +3,17 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-import { Building2, CircleUser, Lightbulb, Map as MapIcon, Navigation } from "lucide-react";
+import { CircleUser, Lightbulb, Map as MapIcon, Navigation } from "lucide-react";
 import { tNav } from "@/lib/strings.bg";
 
 export type Tab = "map" | "outages" | "navigate" | "account";
 export const TABS_IDS: Tab[] = ["map", "outages", "navigate", "account"];
 
-type NavId = Tab | "staff";
+type NavId = Tab;
 const ITEMS: { id: NavId; label: string; Icon: typeof MapIcon; href: string }[] = [
   { id: "map", label: tNav.map, Icon: MapIcon, href: "/" },
   { id: "outages", label: tNav.outages, Icon: Lightbulb, href: "/#outages" },
   { id: "navigate", label: tNav.navigate, Icon: Navigation, href: "/#navigate" },
-  { id: "staff", label: tNav.staff, Icon: Building2, href: "/admin" },
   { id: "account", label: tNav.account, Icon: CircleUser, href: "/#account" },
 ];
 const indexOf = (id: NavId) => ITEMS.findIndex((i) => i.id === id);
@@ -34,10 +33,10 @@ function setDirection(from: NavId, to: NavId) {
 export const TAB_BAR_SPACE = "pb-[calc(96px+env(safe-area-inset-bottom))]";
 
 /**
- * Floating glass tab bar, mounted once in the root layout so it persists across "/" and "/admin".
+ * Floating glass tab bar, mounted once in the root layout. Citizens only: staff have their own navigation.
  * A single highlight pill slides between items; home tabs switch in place via the URL hash.
  */
-export function TabBar({ admin = false }: { admin?: boolean }) {
+export function TabBar() {
   const path = usePathname();
   const router = useRouter();
   const [hashTab, setHashTab] = useState<Tab>("map");
@@ -63,10 +62,8 @@ export function TabBar({ admin = false }: { admin?: boolean }) {
   }, [path]);
 
   const onHome = path === "/";
-  const onStaff = path.startsWith("/admin");
-  const active: NavId = pending ?? (onStaff ? "staff" : hashTab);
-  // Citizens never see the staff tab; only admins do.
-  const items = admin ? ITEMS : ITEMS.filter((i) => i.id !== "staff");
+  const active: NavId = pending ?? hashTab;
+  const items = ITEMS;
   // Tabs sit in two halves around the raised "report" button in the middle.
   const half = Math.ceil(items.length / 2);
 
@@ -83,14 +80,14 @@ export function TabBar({ admin = false }: { admin?: boolean }) {
     const ro = rowRef.current ? new ResizeObserver(measure) : null;
     if (rowRef.current) ro?.observe(rowRef.current);
     return () => ro?.disconnect();
-  }, [active, items.length, onHome, onStaff]);
+  }, [active, items.length, onHome]);
 
-  if (!onHome && !onStaff) return null;
+  if (!onHome) return null;
 
   const go = (id: NavId) => {
     if (id === active) return;
     setDirection(active, id);
-    const sameRoute = onHome && id !== "staff";
+    const sameRoute = onHome;
     const update = (): void | Promise<void> => {
       if (sameRoute) {
         // Same page: swap the hash without a navigation and let HomeClient render synchronously.
@@ -102,7 +99,7 @@ export function TabBar({ admin = false }: { admin?: boolean }) {
       return new Promise<void>((resolve) => {
         routeDone.current = resolve;
         setTimeout(resolve, 2000); // never leave the screen frozen if loading is slow
-        router.push(id === "staff" ? "/admin" : id === "map" ? "/" : `/#${id}`);
+        router.push(id === "map" ? "/" : `/#${id}`);
       });
     };
     // iOS-style push: the browser snapshots both screens and slides between them (see globals.css).

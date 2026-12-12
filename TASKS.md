@@ -9,6 +9,7 @@ Claude Code: take the first unchecked task, do only that, tick it, stop.
 - Map: MapLibre GL + ArcGIS Basemap Styles v2 (satellite default, streets toggle) when NEXT_PUBLIC_ARCGIS_API_KEY is set; OSM raster fallback without key. Worker copied to public/ by scripts/copy-maplibre-worker.mjs. Neighborhood via Nominatim reverse geocode (lib/geo.ts).
 - Live outage data (lib/liveSources.ts, server-side, cached 30 min): ЕРП Север JSON (region_id=4, city filter), ВиК Добрич daily bulletin (Район Добрич), MeteoAlarm BG332 weather warnings. Seeded "demo" outages are hidden.
 - Live: https://pin-it-xi.vercel.app/ (Vercel deploys from main).
+- Staff have a separate app at /admin (board, map, outages, profile; no reporting). Admin accounts are redirected there from / and /report.
 - Neighborhoods now match OSM names (config + demo.sql regenerated) — re-run supabase/demo.sql.
 - Submission files: README.md, docs/submission/ (QR, text).
 - Waiting on human: phone test; OPENROUTER_API_KEY (classify returns null without it); run supabase/patch-01.sql.

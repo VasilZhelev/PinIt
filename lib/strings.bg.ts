@@ -591,3 +591,26 @@ export const tStory = {
   use: "Използвай PinIt",
   howRow: "Как работи PinIt",
 };
+
+export const tStaff = {
+  nav: { board: "Табло", map: "Карта", outages: "Аварии", profile: "Профил" },
+  role: "Служител на общината",
+  kpi: { new: "Нови за приемане", open: "Отворени", overdue: "Просрочени", fixed: "Чакат потвърждение", done: "Потвърдени", avg: "Ср. време за поправка" },
+  seg: { open: "Отворени", new: "Нови", overdue: "Просрочени", in_progress: "В работа", fixed: "Чакат потвърждение", confirmed: "Потвърдени", all: "Всички" },
+  search: "Търси по категория, квартал, описание…",
+  clear: "Изчисти филтрите",
+  count: (n: number) => (n === 1 ? "1 сигнал" : `${n} сигнала`),
+  queue: "Сигнали по приоритет",
+  byDept: "По отдели",
+  deptLine: (open: number, avg: string) => `${open} отворени · ср. ${avg}`,
+  overdueShort: (n: number) => `${n} просрочени`,
+  alerts: (n: number) => `Струпани сигнали за ток или вода: ${n}`,
+  see: "Виж",
+  finish: "Приключи",
+  newSignal: (c: string) => `Нов сигнал: ${c}`,
+  handled: "Работа на общината",
+  total: "Всички сигнали",
+  sla: "Срокове по категории",
+  days: (n: number) => (n === 1 ? "1 ден" : `${n} дни`),
+  reauth: "Влез отново.",
+};
