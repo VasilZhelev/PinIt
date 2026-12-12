@@ -304,7 +304,7 @@ select.field option:disabled { color: #8e8e93; }
   text-transform: uppercase;
 }
 .map-fade-top {
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.35) 55%, transparent 100%);
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.34) 0%, rgba(0, 0, 0, 0.1) 55%, transparent 100%);
 }
 .map-fade-bottom {
   background: linear-gradient(to top, rgba(0, 0, 0, 0.6) 0%, transparent 100%);

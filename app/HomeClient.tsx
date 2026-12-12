@@ -75,7 +75,7 @@ export default function HomeClient({
           pitch={45}
           toggleClassName="right-5 top-[calc(max(12px,env(safe-area-inset-top))+131px)] !z-[1001]"
         />
-        <div className="map-fade-top pointer-events-none absolute inset-x-0 top-0 z-[900] h-[300px]" />
+        <div className="map-fade-top pointer-events-none absolute inset-x-0 top-0 z-[900] h-[140px]" />
 
         {/* HUD */}
         <header className="pointer-events-none absolute inset-x-0 top-0 z-[1000] flex items-start justify-end gap-3 px-5 pt-safe">

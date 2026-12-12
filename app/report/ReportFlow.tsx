@@ -155,7 +155,72 @@ export default function ReportFlow() {
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
     e.target.value = "";
-    if (!f) return;
+    if (f) await takePhoto(f);
+  }
+
+  // ── In-app camera (step 1): live preview inside the viewfinder, so iOS does not jump to its Camera app.
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const [cam, setCam] = useState<"off" | "starting" | "live" | "denied" | "unsupported">("off");
+  const [flash, setFlash] = useState(false);
+
+  const stopCamera = useCallback(() => {
+    streamRef.current?.getTracks().forEach((tr) => tr.stop());
+    streamRef.current = null;
+    setCam((c) => (c === "live" || c === "starting" ? "off" : c));
+  }, []);
+
+  const startCamera = useCallback(async () => {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setCam("unsupported");
+      return;
+    }
+    setCam("starting");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1440 } },
+        audio: false,
+      });
+      streamRef.current = stream;
+      const v = videoRef.current;
+      if (v) {
+        v.srcObject = stream;
+        await v.play().catch(() => {});
+      }
+      setCam("live");
+    } catch (err) {
+      const name = (err as DOMException)?.name;
+      setCam(name === "NotAllowedError" || name === "SecurityError" ? "denied" : "unsupported");
+    }
+  }, []);
+
+  // Camera runs only while the photo step is on screen and no photo is chosen yet.
+  useEffect(() => {
+    if (step !== 1 || preview) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- starts an external device
+    void startCamera();
+    return stopCamera;
+  }, [step, preview, startCamera, stopCamera]);
+
+  async function shoot() {
+    const v = videoRef.current;
+    if (!v || cam !== "live" || !v.videoWidth) return;
+    const c = document.createElement("canvas");
+    c.width = v.videoWidth;
+    c.height = v.videoHeight;
+    c.getContext("2d")!.drawImage(v, 0, 0, c.width, c.height);
+    setFlash(true);
+    setTimeout(() => setFlash(false), 180);
+    try {
+      navigator.vibrate?.(15);
+    } catch {}
+    const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/jpeg", 0.92));
+    if (!blob) return setPhotoErr(t.photoError);
+    stopCamera();
+    await takePhoto(new File([blob], "photo.jpg", { type: "image/jpeg" }));
+  }
+
+  async function takePhoto(f: File) {
     setPhotoErr(null);
     setProcessing(true);
     try {
@@ -381,25 +446,48 @@ export default function ReportFlow() {
           <h1 className="mt-5 text-[34px] font-bold leading-tight tracking-[-0.02em]">{t.photoTitle}</h1>
           <p className="mt-1 text-[16px] leading-snug text-ink-2">{t.photoFirstHint}</p>
 
-          {/* Viewfinder: tap anywhere to open the camera */}
-          <label className="relative mt-5 flex flex-1 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-[24px] bg-card-2">
-            <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={onFile} />
+          {/* Viewfinder: live camera inside the app (falls back to the system camera) */}
+          <div className="relative mt-5 flex flex-1 flex-col items-center justify-center overflow-hidden rounded-[24px] bg-card-2">
+            <video
+              ref={videoRef}
+              playsInline
+              muted
+              autoPlay
+              aria-hidden
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${cam === "live" && !preview ? "opacity-100" : "opacity-0"}`}
+            />
             {preview ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={preview} alt="" className="absolute inset-0 h-full w-full object-cover" />
             ) : (
               <>
-                {/* corner brackets */}
                 {["left-4 top-4 border-l-[3px] border-t-[3px] rounded-tl-[14px]", "right-4 top-4 border-r-[3px] border-t-[3px] rounded-tr-[14px]", "bottom-4 left-4 border-b-[3px] border-l-[3px] rounded-bl-[14px]", "bottom-4 right-4 border-b-[3px] border-r-[3px] rounded-br-[14px]"].map((c) => (
-                  <span key={c} aria-hidden className={`absolute h-9 w-9 border-white/70 ${c}`} />
+                  <span key={c} aria-hidden className={`absolute h-9 w-9 border-white/80 ${c}`} />
                 ))}
-                <span className="viewfinder-pulse flex h-20 w-20 items-center justify-center rounded-full border-2 border-white/25" aria-hidden>
-                  <span className="h-2.5 w-2.5 rounded-full bg-accent" />
-                </span>
-                <span className="mt-4 text-[17px] font-semibold text-white/90">{t.aimHint}</span>
+                {cam === "live" ? (
+                  <span className="relative h-16 w-16 rounded-full border-2 border-white/50" aria-hidden />
+                ) : cam === "denied" || cam === "unsupported" ? (
+                  <label className="relative flex cursor-pointer flex-col items-center px-8 text-center">
+                    <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={onFile} />
+                    <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/10 text-white">
+                      <Camera size={28} aria-hidden />
+                    </span>
+                    <span className="mt-3 text-[16px] font-semibold text-white/90">{cam === "denied" ? t.camDenied : t.camUnsupported}</span>
+                    {cam === "denied" && (
+                      <span className="mt-1 text-[13px] leading-snug text-white/60">{t.camDeniedHint}</span>
+                    )}
+                  </label>
+                ) : (
+                  <span className="relative flex flex-col items-center">
+                    <span className="viewfinder-pulse flex h-20 w-20 items-center justify-center rounded-full border-2 border-white/25" aria-hidden>
+                      <span className="h-2.5 w-2.5 rounded-full bg-accent" />
+                    </span>
+                    <span className="mt-4 text-[17px] font-semibold text-white/90">{cam === "starting" ? t.camStarting : t.aimHint}</span>
+                  </span>
+                )}
                 <div className="absolute inset-x-0 bottom-8 flex flex-wrap justify-center gap-1.5 px-6">
                   {t.photoTips.map((tip, i) => (
-                    <span key={tip} className="flex items-center gap-1.5 rounded-full bg-black/35 px-3 py-1.5 text-[13px] font-medium text-white/85 backdrop-blur">
+                    <span key={tip} className="flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-1.5 text-[13px] font-medium text-white/90 backdrop-blur">
                       <span className="flex h-4 w-4 items-center justify-center rounded-full bg-white/20 text-[10px] font-bold">{i + 1}</span>
                       {tip}
                     </span>
@@ -407,18 +495,33 @@ export default function ReportFlow() {
                 </div>
               </>
             )}
+            {flash && <span className="absolute inset-0 bg-white" aria-hidden />}
             {processing && (
               <span className="absolute inset-0 flex items-center justify-center gap-2 bg-black/55 text-[15px] font-medium text-white">
                 <Loader2 className="spin" size={22} aria-hidden /> {t.photoProcessing}
               </span>
             )}
-          </label>
+          </div>
           {photoErr && <p className="mt-3 text-[15px] text-danger">{photoErr}</p>}
 
           {/* Camera controls */}
           {preview ? (
-            <div className="pb-2 pt-4">
-              <button className="btn btn-primary h-[56px] w-full rounded-[16px] text-[18px]" onClick={() => go(2)}>
+            <div className="flex gap-2 pb-2 pt-4">
+              <button
+                className="btn btn-plain h-[56px] shrink-0 rounded-[16px] px-5 text-[16px]"
+                onClick={() => {
+                  setPreview((old) => {
+                    if (old) URL.revokeObjectURL(old);
+                    return null;
+                  });
+                  blobRef.current = null;
+                  setUpload({ state: "idle", url: null });
+                  setSuggestion(null);
+                }}
+              >
+                {t.retakeShort}
+              </button>
+              <button className="btn btn-primary h-[56px] flex-1 rounded-[16px] text-[18px]" onClick={() => go(2)}>
                 {t.next}
               </button>
             </div>
@@ -431,15 +534,32 @@ export default function ReportFlow() {
                 </span>
                 <span className="text-[12px] font-medium text-ink-2">{t.gallery}</span>
               </label>
-              <label className="flex cursor-pointer flex-col items-center gap-1.5 justify-self-center" aria-label={t.takePhoto}>
-                <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={onFile} />
-                <span className="flex h-[78px] w-[78px] items-center justify-center rounded-full border-[4px] border-white">
+              {cam === "live" || cam === "starting" ? (
+                <button
+                  type="button"
+                  onClick={shoot}
+                  disabled={cam !== "live" || processing}
+                  aria-label={t.takePhoto}
+                  className="flex flex-col items-center gap-1.5 justify-self-center disabled:opacity-60"
+                >
+                  <span className="flex h-[78px] w-[78px] items-center justify-center rounded-full border-[4px] border-white">
                   <span className="flex h-[62px] w-[62px] items-center justify-center rounded-full bg-accent text-white shadow-[0_8px_30px_rgba(62,166,255,0.45)]">
                     <Camera size={28} aria-hidden />
                   </span>
                 </span>
                 <span className="text-[13px] font-semibold">{t.takePhoto}</span>
-              </label>
+                </button>
+              ) : (
+                <label className="flex cursor-pointer flex-col items-center gap-1.5 justify-self-center" aria-label={t.takePhoto}>
+                  <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={onFile} />
+                  <span className="flex h-[78px] w-[78px] items-center justify-center rounded-full border-[4px] border-white">
+                  <span className="flex h-[62px] w-[62px] items-center justify-center rounded-full bg-accent text-white shadow-[0_8px_30px_rgba(62,166,255,0.45)]">
+                    <Camera size={28} aria-hidden />
+                  </span>
+                </span>
+                <span className="text-[13px] font-semibold">{t.takePhoto}</span>
+                </label>
+              )}
               <span />
             </div>
           )}
