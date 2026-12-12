@@ -47,7 +47,7 @@ function Field({ icon: Icon, children }: { icon: typeof Mail; children: React.Re
   );
 }
 
-const input = "min-w-0 flex-1 bg-transparent text-[17px] text-ink outline-none placeholder:text-ink-3";
+const input = "min-w-0 flex-1 bg-transparent text-[17px] text-ink outline-none placeholder:text-ink-3 focus-visible:outline-none";
 
 export default function LoginForm({ next, initialError }: { next: string; initialError?: string }) {
   const [mode, setMode] = useState<Mode>("in");

@@ -7,6 +7,7 @@ import { NavigationView } from "@/components/nav";
 import { signOut } from "@/app/login/actions";
 import { tabFromHash, type Tab } from "@/components/home/TabBar";
 import { OutagesTab } from "@/components/home/OutagesTab";
+import { NavigateTab, type NeedsInfo } from "@/components/home/NavigateTab";
 import { SignalsMap } from "@/components/map";
 import { Sheet } from "@/components/Sheet";
 import { DeadlineBadge, StatusPill } from "@/components/StatusPill";
@@ -14,7 +15,7 @@ import { CategoryIcon } from "@/components/CategoryIcon";
 import { useLiveSignals } from "@/components/useLiveSignals";
 import { getCategory } from "@/lib/config";
 import { getMine } from "@/lib/reporter";
-import { fmtAgo, t, tAuth, tNav2 } from "@/lib/strings.bg";
+import { fmtAgo, t, tAuth, tGo, tNav2, tNeeds } from "@/lib/strings.bg";
 import type { Outage, RankedSignal, WeatherWarning } from "@/lib/types";
 
 export default function HomeClient({
@@ -23,12 +24,14 @@ export default function HomeClient({
   warnings,
   loadError,
   me,
+  needs,
 }: {
   initial: RankedSignal[];
   outages: Outage[];
   warnings: WeatherWarning[];
   loadError: "config" | "network" | null;
   me: { email: string | null; role: "citizen" | "admin" } | null;
+  needs: NeedsInfo;
 }) {
   const { signals } = useLiveSignals(initial, "home-signals");
   const [selected, setSelected] = useState<string | null>(null);
@@ -132,6 +135,7 @@ export default function HomeClient({
       </div>
 
       {tab === "outages" && <OutagesTab initial={outages} warnings={warnings} />}
+      {tab === "navigate" && <NavigateTab needs={needs} />}
 
 
       {/* Selected signal preview */}
@@ -168,6 +172,21 @@ export default function HomeClient({
               </span>
             </span>
           </div>
+          <Link
+            href="/profile/needs?next=%2F"
+            className="mt-3 flex min-h-[56px] items-center gap-3 rounded-[12px] bg-card-2 px-3.5 py-2.5"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] bg-[#30d158]/15 text-[#30d158]">
+              <ShieldCheck size={19} aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[16px] font-semibold">{tNeeds.profileRow}</span>
+              <span className="block truncate text-[13px] text-ink-2">
+                {needs && (needs.avoidAll || needs.avoid.length) ? needs.summary || tGo.needsSet : tNeeds.notSet}
+              </span>
+            </span>
+            <ChevronRight size={18} className="shrink-0 text-ink-3" aria-hidden />
+          </Link>
           <form action={signOut} className="mt-4">
             <button className="flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-[#ff453a]/15 text-[16px] font-semibold text-[#ff6b61]">
               <LogOut size={18} aria-hidden /> {tAuth.signOut}

@@ -8,6 +8,8 @@ import {
   ArrowUpRight,
   Car,
   Check,
+  ChevronLeft,
+  ChevronRight,
   CornerUpLeft,
   CornerUpRight,
   ExternalLink,
@@ -18,6 +20,8 @@ import {
   MapPinOff,
   Navigation,
   RotateCw,
+  ShieldCheck,
+  TriangleAlert,
   Undo2,
   Volume2,
   VolumeX,
@@ -25,8 +29,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useMaplibre } from "@/components/map/useMaplibre";
-import { inRegion, regionName } from "@/lib/config";
-import { tNav2 } from "@/lib/strings.bg";
+import { getCategory, inRegion, regionName } from "@/lib/config";
+import { fmtAgo, statusLabel, tGo, tNav2 } from "@/lib/strings.bg";
+import { CategoryIcon } from "@/components/CategoryIcon";
+import type { Status } from "@/lib/types";
 import {
   arrowKind,
   bearing,
@@ -37,10 +43,12 @@ import {
   snap,
   type LngLat,
   type NavRoute,
+  type Obstacle,
   type TravelMode,
 } from "@/lib/nav";
 
 type Phase = "preview" | "nav" | "arrived";
+type AvoidInfo = { categories: string[]; avoided: number; onRoute: Obstacle[]; nearby: Obstacle[] };
 type GeoErr = "denied" | "unavailable" | null;
 
 const ROUTE_COLOR = "#0a84ff";
@@ -76,12 +84,15 @@ export default function NavigationInner({
   dest,
   title,
   defaultMode = "car",
+  avoid = true,
   onClose,
 }: {
-  /** [lat, lng] of the signal. */
+  /** [lat, lng] of the destination. */
   dest: [number, number];
   title: string;
   defaultMode?: TravelMode;
+  /** Route around the obstacles from the user's profile needs (server decides what counts). */
+  avoid?: boolean;
   onClose: () => void;
 }) {
   const destLL: LngLat = useMemo(() => [dest[1], dest[0]], [dest]);
@@ -97,6 +108,9 @@ export default function NavigationInner({
     return () => clearInterval(id);
   }, []);
   const [route, setRoute] = useState<NavRoute | null>(null);
+  const [avoidInfo, setAvoidInfo] = useState<AvoidInfo | null>(null);
+  // Obstacle card: which obstacle is open (id), so a tap on the map or the warning line shows what it is.
+  const [openObs, setOpenObs] = useState<string | null>(null);
   const [routing, setRouting] = useState(false);
   const [routeErr, setRouteErr] = useState(false);
   const [phase, setPhase] = useState<Phase>("preview");
@@ -135,11 +149,13 @@ export default function NavigationInner({
           toLng: String(destLL[0]),
           toLat: String(destLL[1]),
           mode: m,
+          avoid: avoid ? "1" : "0",
         });
         const res = await fetch(`/api/route?${q}`);
         if (!res.ok) throw new Error("route");
-        const r = (await res.json()) as NavRoute;
+        const r = (await res.json()) as NavRoute & { avoid?: AvoidInfo | null };
         setRoute(r);
+        setAvoidInfo(r.avoid ?? null);
         setStepIdx(Math.min(1, r.steps.length - 1));
         spoken.current = { step: -1, near: false };
       } catch {
@@ -148,7 +164,7 @@ export default function NavigationInner({
         setRouting(false);
       }
     },
-    [destLL],
+    [destLL, avoid],
   );
 
   // First route as soon as we know where the user is; again when the travel mode changes.
@@ -244,6 +260,29 @@ export default function NavigationInner({
       map.off("styledata", ensure);
     };
   }, [map, route, mode]);
+
+  // Reported obstacles near the way: red on the route (could not avoid), orange the rest.
+  useEffect(() => {
+    if (!map || !avoidInfo) return;
+    const on = new Set(avoidInfo.onRoute.map((o) => o.id));
+    const markers = avoidInfo.nearby.map((o) => {
+      const el = document.createElement("div");
+      el.className = `nav-obstacle${on.has(o.id) ? " nav-obstacle-hit" : ""}`;
+      el.innerHTML = "!";
+      el.title = getCategory(o.category)?.name ?? "";
+      el.setAttribute("role", "button");
+      el.setAttribute("aria-label", `${tGo.obstacle}: ${getCategory(o.category)?.name ?? ""}`);
+      el.tabIndex = 0;
+      const open = (e: Event) => {
+        e.stopPropagation();
+        setOpenObs(o.id);
+      };
+      el.addEventListener("click", open);
+      el.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && open(e));
+      return new Marker({ element: el }).setLngLat([o.lng, o.lat]).addTo(map);
+    });
+    return () => markers.forEach((m) => m.remove());
+  }, [map, avoidInfo]);
 
   // Destination flag.
   useEffect(() => {
@@ -509,6 +548,25 @@ export default function NavigationInner({
                   <p className="mt-1 text-[14px] text-ink-2">
                     {fmtDist(route.distance)} · {tNav2.arrival(hhmm(now + route.duration * 1000))}
                   </p>
+                  {avoidInfo &&
+                    (avoidInfo.onRoute.length ? (
+                      <button
+                        type="button"
+                        onClick={() => setOpenObs(avoidInfo.onRoute[0].id)}
+                        className="mt-2 flex w-full items-center gap-2 rounded-[10px] bg-[#ff9f0a]/15 px-3 py-2 text-left text-[13px] font-semibold text-[#ff9f0a]"
+                      >
+                        <TriangleAlert size={16} className="shrink-0" aria-hidden />
+                        <span className="min-w-0 flex-1">{tGo.blocked(avoidInfo.onRoute.length)}</span>
+                        <span className="flex shrink-0 items-center gap-0.5 underline-offset-2">
+                          {tGo.seeObstacle} <ChevronRight size={15} aria-hidden />
+                        </span>
+                      </button>
+                    ) : (
+                      <p className="mt-2 flex items-center gap-1.5 text-[13px] font-semibold text-[#30d158]">
+                        <ShieldCheck size={15} aria-hidden />
+                        {avoidInfo.avoided ? tGo.avoided(avoidInfo.avoided) : tGo.clear}
+                      </p>
+                    ))}
                 </div>
               )}
             </div>
@@ -533,7 +591,105 @@ export default function NavigationInner({
           </div>
         )}
       </div>
+      {openObs && avoidInfo && (
+        <ObstacleCard
+          avoidInfo={avoidInfo}
+          id={openObs}
+          pos={pos}
+          onPick={setOpenObs}
+          onClose={() => setOpenObs(null)}
+          onShow={(o) => map?.easeTo({ center: [o.lng, o.lat], zoom: Math.max(map.getZoom(), 16.5), duration: 500 })}
+        />
+      )}
     </div>,
     document.body,
+  );
+}
+
+/** What is this obstacle? Photo, type, status and how far it is; blocked ones can be paged through. */
+function ObstacleCard({
+  avoidInfo,
+  id,
+  pos,
+  onPick,
+  onClose,
+  onShow,
+}: {
+  avoidInfo: AvoidInfo;
+  id: string;
+  pos: LngLat | null;
+  onPick: (id: string) => void;
+  onClose: () => void;
+  onShow: (o: Obstacle) => void;
+}) {
+  const o = avoidInfo.nearby.find((x) => x.id === id) ?? avoidInfo.onRoute.find((x) => x.id === id);
+  const blocked = avoidInfo.onRoute;
+  const idx = blocked.findIndex((x) => x.id === id);
+  useEffect(() => {
+    if (o) onShow(o);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fly once per opened obstacle
+  }, [id]);
+  if (!o) return null;
+  const cat = getCategory(o.category);
+  const onWay = idx >= 0;
+  const away = pos ? dist(pos, [o.lng, o.lat]) : null;
+  return (
+    <div className="absolute inset-x-0 bottom-0 z-30 px-3 pb-[max(12px,env(safe-area-inset-bottom))]" role="dialog" aria-label={cat?.name ?? tGo.obstacle}>
+      <div className="anim-sheet overflow-hidden rounded-[16px] bg-card shadow-float">
+        {o.photo && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={o.photo} alt={cat?.name ?? ""} className="aspect-[16/9] w-full bg-fill object-cover" onError={(e) => (e.currentTarget.style.display = "none")} />
+        )}
+        <div className="p-4">
+          <div className="flex items-start gap-3">
+            <span
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] ${onWay ? "bg-[#ff453a] text-white" : "bg-[#ff9f0a]/20 text-[#ff9f0a]"}`}
+            >
+              <CategoryIcon name={cat?.icon} size={20} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className={`text-[12px] font-semibold uppercase tracking-[0.05em] ${onWay ? "text-[#ff6b61]" : "text-[#ff9f0a]"}`}>
+                {onWay ? tGo.onTheWay : tGo.nearTheWay}
+              </p>
+              <h3 className="text-[19px] font-bold leading-tight">{cat?.name ?? tGo.obstacle}</h3>
+              <p className="mt-0.5 text-[13px] text-ink-2">
+                {[o.status ? statusLabel[o.status as Status] : null, away != null ? tGo.fromYou(fmtDist(away)) : null, o.createdAt ? `${tGo.reported} ${fmtAgo(o.createdAt)}` : null]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            </div>
+            <button onClick={onClose} aria-label={tNav2.close} className="-mr-1 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-fill">
+              <X size={18} aria-hidden />
+            </button>
+          </div>
+          {o.description && <p className="mt-3 text-[15px] leading-snug">{o.description}</p>}
+
+          <div className="mt-4 flex items-center gap-2">
+            {onWay && blocked.length > 1 && (
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={() => onPick(blocked[(idx - 1 + blocked.length) % blocked.length].id)}
+                  aria-label={tGo.prev}
+                  className="flex h-11 w-11 items-center justify-center rounded-full bg-fill"
+                >
+                  <ChevronLeft size={19} aria-hidden />
+                </button>
+                <span className="min-w-[44px] text-center text-[13px] font-semibold text-ink-2">{tGo.of(idx + 1, blocked.length)}</span>
+                <button
+                  onClick={() => onPick(blocked[(idx + 1) % blocked.length].id)}
+                  aria-label={tGo.next}
+                  className="flex h-11 w-11 items-center justify-center rounded-full bg-fill"
+                >
+                  <ChevronRight size={19} aria-hidden />
+                </button>
+              </div>
+            )}
+            <a href={`/s/${o.id}`} target="_blank" rel="noreferrer" className="btn btn-tinted ml-auto h-11 min-h-0 rounded-[12px] px-4 text-[15px]">
+              {tGo.details} <ExternalLink size={15} aria-hidden />
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

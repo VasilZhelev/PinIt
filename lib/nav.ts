@@ -142,24 +142,66 @@ type OsrmStep = {
   duration: number;
 };
 
-/** Convert an OSRM /route response to our compact route. */
-export function fromOsrm(json: unknown): NavRoute | null {
-  const r = (json as { code?: string; routes?: { geometry: { coordinates: LngLat[] }; distance: number; duration: number; legs: { steps: OsrmStep[] }[] }[] })?.routes?.[0];
-  if (!r) return null;
+type OsrmRoute = { geometry: { coordinates: LngLat[] }; distance: number; duration: number; legs: { steps: OsrmStep[] }[] };
+
+function convert(r: OsrmRoute): NavRoute {
+  const last = r.legs.length - 1;
   return {
     coords: r.geometry.coordinates,
     distance: r.distance,
     duration: r.duration,
-    steps: r.legs.flatMap((l) =>
-      l.steps.map((s) => ({
-        at: s.maneuver.location,
-        type: s.maneuver.type,
-        modifier: s.maneuver.modifier,
-        exit: s.maneuver.exit,
-        name: s.name || s.ref || "",
-        distance: s.distance,
-        duration: s.duration,
-      })),
+    // Via-point routes have several legs: keep one "depart" at the start and one "arrive" at the end.
+    steps: r.legs.flatMap((l, li) =>
+      l.steps
+        .filter((s) => !(s.maneuver.type === "arrive" && li < last) && !(s.maneuver.type === "depart" && li > 0))
+        .map((s) => ({
+          at: s.maneuver.location,
+          type: s.maneuver.type,
+          modifier: s.maneuver.modifier,
+          exit: s.maneuver.exit,
+          name: s.name || s.ref || "",
+          distance: s.distance,
+          duration: s.duration,
+        })),
     ),
   };
+}
+
+/** All routes (main + alternatives) from an OSRM /route response. */
+export function fromOsrmAll(json: unknown): NavRoute[] {
+  const routes = (json as { routes?: OsrmRoute[] })?.routes ?? [];
+  return routes.map(convert);
+}
+
+/** Convert an OSRM /route response to our compact route (first route only). */
+export function fromOsrm(json: unknown): NavRoute | null {
+  return fromOsrmAll(json)[0] ?? null;
+}
+
+export type Obstacle = {
+  id: string;
+  lat: number;
+  lng: number;
+  category: string;
+  photo?: string | null;
+  description?: string | null;
+  status?: string;
+  createdAt?: string;
+};
+
+/** Obstacles within `meters` of the route line. */
+export function obstaclesOnRoute(route: NavRoute, obstacles: Obstacle[], meters = 20): Obstacle[] {
+  return obstacles.filter((o) => snap([o.lng, o.lat], route.coords).d <= meters);
+}
+
+/** A point `meters` to the side of the route at the obstacle (side = +1 right, -1 left). */
+export function sideStep(route: NavRoute, o: Obstacle, meters: number, side: 1 | -1): LngLat {
+  const sn = snap([o.lng, o.lat], route.coords);
+  const i = Math.min(sn.i, route.coords.length - 2);
+  const brg = bearing(route.coords[i], route.coords[i + 1]) + 90 * side;
+  const d = meters / R;
+  const lat1 = rad(o.lat), lng1 = rad(o.lng), b = rad(brg);
+  const lat2 = Math.asin(Math.sin(lat1) * Math.cos(d) + Math.cos(lat1) * Math.sin(d) * Math.cos(b));
+  const lng2 = lng1 + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(lat1), Math.cos(d) - Math.sin(lat1) * Math.sin(lat2));
+  return [(lng2 * 180) / Math.PI, (lat2 * 180) / Math.PI];
 }
