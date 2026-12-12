@@ -15,6 +15,8 @@ export type MuniConfig = {
     zoom: number;
     bounds: [[number, number], [number, number]];
   };
+  /** Wider area served (e.g. the province). Navigation only starts from inside it. */
+  region?: { name: string; bounds: [[number, number], [number, number]] };
   neighborhoods: string[];
   departments: Department[];
   categories: Category[];
@@ -51,3 +53,11 @@ export function inBounds(lat: number, lng: number): boolean {
   const [[s, w], [n, e]] = config.map.bounds;
   return lat >= s && lat <= n && lng >= w && lng <= e;
 }
+
+/** Is the point inside the served region (falls back to the city bounds)? */
+export function inRegion(lat: number, lng: number): boolean {
+  const [[s, w], [n, e]] = config.region?.bounds ?? config.map.bounds;
+  return lat >= s && lat <= n && lng >= w && lng <= e;
+}
+
+export const regionName = config.region?.name ?? config.name;

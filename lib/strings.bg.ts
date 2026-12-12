@@ -384,4 +384,5 @@ export const tNav2 = {
   voiceOff: "Гласови указания: изключени",
   google: "Отвори в Google Maps",
   inMeters: (d: string) => `След ${d}`,
+  outside: (region: string) => `Маршрут може да започне само от ${region}. Сега си извън нея.`,
 };

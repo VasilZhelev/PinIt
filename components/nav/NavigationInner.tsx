@@ -15,6 +15,7 @@ import {
   Footprints,
   Loader2,
   LocateFixed,
+  MapPinOff,
   Navigation,
   RotateCw,
   Undo2,
@@ -24,6 +25,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useMaplibre } from "@/components/map/useMaplibre";
+import { inRegion, regionName } from "@/lib/config";
 import { tNav2 } from "@/lib/strings.bg";
 import {
   arrowKind,
@@ -151,12 +153,14 @@ export default function NavigationInner({
 
   // First route as soon as we know where the user is; again when the travel mode changes.
   const havePos = pos != null;
+  // Navigation is only for people inside the served region (the route API enforces it too).
+  const outside = pos != null && !inRegion(pos[1], pos[0]);
   useEffect(() => {
-    if (!havePos || !pos) return;
+    if (!havePos || !pos || outside) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- network fetch on mode/first fix
     void fetchRoute(pos, mode);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on first fix and mode change
-  }, [havePos, mode, fetchRoute]);
+  }, [havePos, outside, mode, fetchRoute]);
 
   // Index of the route vertex closest to each maneuver, to know which ones are behind us.
   const stepCoordIdx = useMemo(
@@ -297,7 +301,7 @@ export default function NavigationInner({
 
     if (progress.off > OFF_ROUTE_M) offCount.current += 1;
     else offCount.current = 0;
-    if (offCount.current >= 2 && Date.now() - lastReroute.current > 8000 && !routing) {
+    if (offCount.current >= 2 && Date.now() - lastReroute.current > 8000 && !routing && inRegion(pos[1], pos[0])) {
       lastReroute.current = Date.now();
       offCount.current = 0;
       void fetchRoute(pos, mode);
@@ -377,7 +381,7 @@ export default function NavigationInner({
 
   const google = `https://www.google.com/maps/dir/?api=1&destination=${dest[0]},${dest[1]}&travelmode=${mode === "foot" ? "walking" : "driving"}`;
   const Arrow = step ? ARROW[arrowKind(step)] : Navigation;
-  const status = geoErr ? (geoErr === "denied" ? tNav2.geoDenied : tNav2.geoUnavailable) : !pos ? tNav2.locating : routeErr ? tNav2.noRoute : null;
+  const status = geoErr ? (geoErr === "denied" ? tNav2.geoDenied : tNav2.geoUnavailable) : !pos ? tNav2.locating : outside ? tNav2.outside(regionName) : routeErr ? tNav2.noRoute : null;
 
   return createPortal(
     <div className="theme-night fixed inset-0 z-[3000] bg-bg" role="dialog" aria-modal aria-label={`${tNav2.route}: ${title}`}>
@@ -488,7 +492,11 @@ export default function NavigationInner({
             <div className="mt-3 min-h-[52px]">
               {status ? (
                 <div className="flex items-center gap-2 text-[15px] text-ink-2">
-                  {!geoErr && !routeErr && <Loader2 size={18} className="spin shrink-0" aria-hidden />}
+                  {outside ? (
+                    <MapPinOff size={18} className="shrink-0 text-[#ff9f0a]" aria-hidden />
+                  ) : (
+                    !geoErr && !routeErr && <Loader2 size={18} className="spin shrink-0" aria-hidden />
+                  )}
                   <span>{status}</span>
                 </div>
               ) : routing || !route ? (
@@ -505,7 +513,7 @@ export default function NavigationInner({
               )}
             </div>
 
-            {geoErr || routeErr ? (
+            {outside ? null : geoErr || routeErr ? (
               <button
                 onClick={() => (geoErr ? setGeoTry((n) => n + 1) : pos && fetchRoute(pos, mode))}
                 className="btn btn-tinted mt-3 w-full rounded-[12px]"
@@ -513,13 +521,15 @@ export default function NavigationInner({
                 {tNav2.retry}
               </button>
             ) : (
-              <button onClick={start} disabled={!route || routing} className="btn btn-primary mt-3 w-full rounded-[12px]">
+              <button onClick={start} disabled={!route || routing || outside} className="btn btn-primary mt-3 w-full rounded-[12px]">
                 <Navigation size={19} aria-hidden /> {tNav2.start}
               </button>
             )}
+            {!outside && (
             <a href={google} target="_blank" rel="noreferrer" className="mt-2 flex min-h-[44px] items-center justify-center gap-1.5 text-[15px] font-medium text-accent">
               {tNav2.google} <ExternalLink size={14} aria-hidden />
             </a>
+            )}
           </div>
         )}
       </div>
